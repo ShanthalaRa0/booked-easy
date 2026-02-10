@@ -14,7 +14,65 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      bookings: {
+        Row: {
+          booked_by_email: string
+          created_at: string
+          date: string
+          end_time: string
+          id: string
+          room_id: string
+          start_time: string
+          user_id: string
+        }
+        Insert: {
+          booked_by_email: string
+          created_at?: string
+          date: string
+          end_time: string
+          id?: string
+          room_id: string
+          start_time: string
+          user_id: string
+        }
+        Update: {
+          booked_by_email?: string
+          created_at?: string
+          date?: string
+          end_time?: string
+          id?: string
+          room_id?: string
+          start_time?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rooms: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
