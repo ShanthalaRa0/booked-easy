@@ -13,6 +13,10 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ['Inter', 'sans-serif'],
+        display: ['Plus Jakarta Sans', 'sans-serif'],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -46,6 +50,15 @@ export default {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
+        },
+        booking: {
+          own: "hsl(var(--booking-own))",
+          other: "hsl(var(--booking-other))",
+        },
+        calendar: {
+          today: "hsl(var(--calendar-today))",
+          past: "hsl(var(--calendar-past))",
+          hover: "hsl(var(--calendar-hover))",
         },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
