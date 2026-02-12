@@ -35,10 +35,8 @@ const AdminUsers = () => {
   const [canEdit, setCanEdit] = useState(true);
 
   const callAdmin = async (body: Record<string, unknown>) => {
-    const { data: { session } } = await supabase.auth.getSession();
     const res = await supabase.functions.invoke("admin-manage-users", {
       body,
-      headers: { Authorization: `Bearer ${session?.access_token}` },
     });
     return res;
   };
