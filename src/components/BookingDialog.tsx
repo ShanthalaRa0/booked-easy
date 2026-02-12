@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { format, isToday, isBefore, startOfDay } from "date-fns";
+import { format, isToday, isBefore } from "date-fns";
 import {
   Dialog,
   DialogContent,
@@ -29,17 +29,21 @@ interface BookingDialogProps {
   roomId: string;
   userId: string;
   userEmail: string;
+  userName: string;
+  userCompany: string;
+  canEdit: boolean;
   onBookingChange: () => void;
 }
 
 const generateTimeSlots = () => {
   const slots: { label: string; start: string; end: string }[] = [];
-  for (let h = 0; h < 24; h++) {
-    for (let m = 0; m < 60; m += 30) {
+  for (let h = 6; h < 23; h++) {
+    for (let m = 0; m < 60; m += 15) {
+      const endMin = m + 15;
+      const endH = endMin >= 60 ? h + 1 : h;
+      const endM = endMin >= 60 ? 0 : endMin;
+      if (endH > 23 || (endH === 23 && endM > 0)) continue;
       const start = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-      const endH = m === 30 ? h + 1 : h;
-      const endM = m === 30 ? 0 : 30;
-      if (endH >= 24) continue;
       const end = `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`;
       slots.push({ label: `${start} - ${end}`, start: `${start}:00`, end: `${end}:00` });
     }
@@ -57,6 +61,9 @@ const BookingDialog = ({
   roomId,
   userId,
   userEmail,
+  userName,
+  userCompany,
+  canEdit,
   onBookingChange,
 }: BookingDialogProps) => {
   const [selectedSlot, setSelectedSlot] = useState("");
@@ -93,6 +100,8 @@ const BookingDialog = ({
       start_time: slot.start,
       end_time: slot.end,
       booked_by_email: userEmail,
+      booked_by_name: userName,
+      booked_by_company: userCompany,
     });
     setSubmitting(false);
 
@@ -130,7 +139,7 @@ const BookingDialog = ({
             {format(selectedDate, "EEEE, MMMM d, yyyy")}
           </DialogTitle>
           <DialogDescription>
-            Book a 30-minute slot or view existing bookings.
+            {canEdit ? "Book a 15-minute slot or view existing bookings." : "View existing bookings for this day."}
           </DialogDescription>
         </DialogHeader>
 
@@ -156,10 +165,11 @@ const BookingDialog = ({
                       {b.start_time.slice(0, 5)} - {b.end_time.slice(0, 5)}
                     </span>
                     <span className="text-xs opacity-70">
-                      {b.user_id === userId ? "You" : b.booked_by_email}
+                      {b.user_id === userId ? "You" : (b as any).booked_by_name || b.booked_by_email}
+                      {(b as any).booked_by_company ? ` (${(b as any).booked_by_company})` : ""}
                     </span>
                   </div>
-                  {b.user_id === userId && (
+                  {canEdit && b.user_id === userId && (
                     <Button
                       variant="ghost"
                       size="icon"
@@ -175,38 +185,35 @@ const BookingDialog = ({
           </div>
         )}
 
-        {/* Book new */}
-        <div className="space-y-3 pt-2">
-          <Label className="text-xs uppercase tracking-wider text-muted-foreground">
-            Book a New Slot
-          </Label>
-          {availableSlots.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No available slots for this day.
-            </p>
-          ) : (
-            <div className="flex gap-2">
-              <Select value={selectedSlot} onValueChange={setSelectedSlot}>
-                <SelectTrigger className="flex-1">
-                  <SelectValue placeholder="Select a time slot" />
-                </SelectTrigger>
-                <SelectContent>
-                  {availableSlots.map((slot) => (
-                    <SelectItem key={slot.start} value={slot.start}>
-                      {slot.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button
-                onClick={handleBook}
-                disabled={!selectedSlot || submitting}
-              >
-                {submitting ? "..." : "Book"}
-              </Button>
-            </div>
-          )}
-        </div>
+        {/* Book new - only if canEdit */}
+        {canEdit && (
+          <div className="space-y-3 pt-2">
+            <Label className="text-xs uppercase tracking-wider text-muted-foreground">
+              Book a New Slot
+            </Label>
+            {availableSlots.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No available slots for this day.</p>
+            ) : (
+              <div className="flex gap-2">
+                <Select value={selectedSlot} onValueChange={setSelectedSlot}>
+                  <SelectTrigger className="flex-1">
+                    <SelectValue placeholder="Select a time slot" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableSlots.map((slot) => (
+                      <SelectItem key={slot.start} value={slot.start}>
+                        {slot.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button onClick={handleBook} disabled={!selectedSlot || submitting}>
+                  {submitting ? "..." : "Book"}
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );

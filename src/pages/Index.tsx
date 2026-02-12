@@ -1,21 +1,33 @@
 import { useState, useEffect, useCallback } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { useProfile } from "@/hooks/useProfile";
 import { supabase } from "@/integrations/supabase/client";
 import CalendarGrid from "@/components/CalendarGrid";
 import BookingDialog from "@/components/BookingDialog";
 import { Button } from "@/components/ui/button";
-import { LogOut, CalendarDays } from "lucide-react";
+import { LogOut, CalendarDays, UserCog } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import { startOfMonth, endOfMonth, format } from "date-fns";
+import { toast } from "sonner";
 
 const Index = () => {
   const { user, loading, signOut } = useAuth();
+  const { profile, isAdmin, loading: profileLoading } = useProfile(user?.id);
+  const navigate = useNavigate();
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [bookings, setBookings] = useState<Tables<"bookings">[]>([]);
   const [roomId, setRoomId] = useState<string>("");
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+
+  // If user is deleted, sign out
+  useEffect(() => {
+    if (profile?.is_deleted) {
+      toast.error("Your account has been disabled.");
+      signOut();
+    }
+  }, [profile, signOut]);
 
   const fetchBookings = useCallback(async () => {
     if (!roomId) return;
@@ -46,7 +58,7 @@ const Index = () => {
     fetchBookings();
   }, [fetchBookings]);
 
-  if (loading) {
+  if (loading || profileLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="animate-pulse text-muted-foreground">Loading...</div>
@@ -56,6 +68,8 @@ const Index = () => {
 
   if (!user) return <Navigate to="/auth" replace />;
 
+  const canEdit = isAdmin || (profile?.can_edit ?? false);
+
   const handleDateClick = (date: Date) => {
     setSelectedDate(date);
     setDialogOpen(true);
@@ -63,7 +77,6 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Top bar */}
       <header className="sticky top-0 z-10 border-b border-border/50 bg-card/80 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
@@ -71,20 +84,29 @@ const Index = () => {
               <CalendarDays className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h1 className="font-display text-lg font-bold leading-tight">
-                Room Bookings
-              </h1>
-              <p className="text-xs text-muted-foreground">{user.email}</p>
+              <h1 className="font-display text-lg font-bold leading-tight">Room Bookings</h1>
+              <p className="text-xs text-muted-foreground">
+                {profile?.username || user.email}
+                {profile?.company_name ? ` • ${profile.company_name}` : ""}
+                {!canEdit && " (View Only)"}
+              </p>
             </div>
           </div>
-          <Button variant="ghost" size="sm" onClick={signOut} className="gap-2">
-            <LogOut className="h-4 w-4" />
-            Sign out
-          </Button>
+          <div className="flex items-center gap-2">
+            {isAdmin && (
+              <Button variant="outline" size="sm" onClick={() => navigate("/admin/users")} className="gap-2">
+                <UserCog className="h-4 w-4" />
+                Users
+              </Button>
+            )}
+            <Button variant="ghost" size="sm" onClick={signOut} className="gap-2">
+              <LogOut className="h-4 w-4" />
+              Sign out
+            </Button>
+          </div>
         </div>
       </header>
 
-      {/* Calendar */}
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         <CalendarGrid
           currentMonth={currentMonth}
@@ -95,7 +117,6 @@ const Index = () => {
         />
       </main>
 
-      {/* Booking Dialog */}
       <BookingDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
@@ -104,6 +125,9 @@ const Index = () => {
         roomId={roomId}
         userId={user.id}
         userEmail={user.email || ""}
+        userName={profile?.username || ""}
+        userCompany={profile?.company_name || ""}
+        canEdit={canEdit}
         onBookingChange={fetchBookings}
       />
     </div>

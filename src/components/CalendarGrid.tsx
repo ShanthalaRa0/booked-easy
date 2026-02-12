@@ -142,9 +142,9 @@ const CalendarGrid = ({
                           : "bg-secondary text-muted-foreground"
                       }
                     `}
-                    title={`${b.start_time.slice(0, 5)} - ${b.end_time.slice(0, 5)} • ${b.booked_by_email}`}
+                    title={`${b.start_time.slice(0, 5)} - ${b.end_time.slice(0, 5)} • ${(b as any).booked_by_name || b.booked_by_email}${(b as any).booked_by_company ? ` (${(b as any).booked_by_company})` : ""}`}
                   >
-                    {b.start_time.slice(0, 5)} {b.user_id === userId ? "(You)" : ""}
+                    {b.start_time.slice(0, 5)} {b.user_id === userId ? "(You)" : (b as any).booked_by_company || ""}
                   </div>
                 ))}
                 {dayBookings.length > 3 && (
