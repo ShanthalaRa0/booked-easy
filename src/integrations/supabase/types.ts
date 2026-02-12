@@ -16,7 +16,9 @@ export type Database = {
     Tables: {
       bookings: {
         Row: {
+          booked_by_company: string
           booked_by_email: string
+          booked_by_name: string
           created_at: string
           date: string
           end_time: string
@@ -26,7 +28,9 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          booked_by_company?: string
           booked_by_email: string
+          booked_by_name?: string
           created_at?: string
           date: string
           end_time: string
@@ -36,7 +40,9 @@ export type Database = {
           user_id: string
         }
         Update: {
+          booked_by_company?: string
           booked_by_email?: string
+          booked_by_name?: string
           created_at?: string
           date?: string
           end_time?: string
@@ -54,6 +60,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      profiles: {
+        Row: {
+          can_edit: boolean
+          company_name: string
+          created_at: string
+          id: string
+          is_deleted: boolean
+          user_id: string
+          username: string
+        }
+        Insert: {
+          can_edit?: boolean
+          company_name?: string
+          created_at?: string
+          id?: string
+          is_deleted?: boolean
+          user_id: string
+          username: string
+        }
+        Update: {
+          can_edit?: boolean
+          company_name?: string
+          created_at?: string
+          id?: string
+          is_deleted?: boolean
+          user_id?: string
+          username?: string
+        }
+        Relationships: []
       }
       rooms: {
         Row: {
@@ -73,15 +109,39 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -208,6 +268,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
