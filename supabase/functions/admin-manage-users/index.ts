@@ -31,18 +31,17 @@ Deno.serve(async (req) => {
     const callerClient = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authHeader } },
     });
-    const {
-      data: { user: caller },
-      error: userErr,
-    } = await callerClient.auth.getUser(token);
+    const { data: claimsData, error: claimsErr } = await callerClient.auth.getClaims(token);
 
-    if (userErr || !caller) {
-      console.error("getUser failed:", userErr?.message);
+    if (claimsErr || !claimsData?.claims) {
+      console.error("getClaims failed:", claimsErr?.message);
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    const caller = { id: claimsData.claims.sub as string };
 
     // Check admin role
     const { data: roleData } = await supabaseAdmin
