@@ -60,6 +60,7 @@ Deno.serve(async (req) => {
     if (action === "create-user") {
       const { email, password, username, company_name, can_edit } = payload;
 
+      // Try to create user; if already exists, find and link them
       const { data: newUser, error: createErr } =
         await supabaseAdmin.auth.admin.createUser({
           email,
@@ -69,6 +70,58 @@ Deno.serve(async (req) => {
         });
 
       if (createErr) {
+        // If user already exists in auth, find them and ensure they have a profile
+        if (createErr.message.includes("already been registered")) {
+          const { data: { users } } = await supabaseAdmin.auth.admin.listUsers();
+          const existing = users?.find((u) => u.email === email);
+          if (!existing) {
+            return new Response(JSON.stringify({ error: createErr.message }), {
+              status: 400,
+              headers: { ...corsHeaders, "Content-Type": "application/json" },
+            });
+          }
+
+          // Check if profile exists
+          const { data: existingProfile } = await supabaseAdmin
+            .from("profiles")
+            .select("id")
+            .eq("user_id", existing.id)
+            .maybeSingle();
+
+          if (existingProfile) {
+            // Update existing profile
+            await supabaseAdmin
+              .from("profiles")
+              .update({ username, company_name, can_edit: can_edit ?? true })
+              .eq("user_id", existing.id);
+          } else {
+            // Create profile for existing auth user
+            await supabaseAdmin
+              .from("profiles")
+              .insert({ user_id: existing.id, username, company_name, can_edit: can_edit ?? true });
+          }
+
+          // Update password
+          await supabaseAdmin.auth.admin.updateUserById(existing.id, { password });
+
+          // Ensure user role exists
+          const { data: roleExists } = await supabaseAdmin
+            .from("user_roles")
+            .select("id")
+            .eq("user_id", existing.id)
+            .maybeSingle();
+          if (!roleExists) {
+            await supabaseAdmin
+              .from("user_roles")
+              .insert({ user_id: existing.id, role: "user" });
+          }
+
+          return new Response(
+            JSON.stringify({ success: true, user_id: existing.id, linked: true }),
+            { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+
         return new Response(JSON.stringify({ error: createErr.message }), {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
