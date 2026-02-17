@@ -21,6 +21,11 @@ interface ManagedUser {
 
 const AdminUsers = () => {
   const { user, signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/auth");
+  };
   const navigate = useNavigate();
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -118,7 +123,7 @@ const AdminUsers = () => {
               <Plus className="h-4 w-4" />
               New User
             </Button>
-            <Button variant="ghost" size="sm" onClick={signOut} className="gap-2">
+            <Button variant="ghost" size="sm" onClick={handleSignOut} className="gap-2">
               <LogOut className="h-4 w-4" />
               Sign out
             </Button>
