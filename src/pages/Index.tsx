@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { supabase } from "@/integrations/supabase/client";
 import CalendarGrid from "@/components/CalendarGrid";
-import BookingDialog from "@/components/BookingDialog";
+import DayViewDialog from "@/components/DayViewDialog";
 import { Button } from "@/components/ui/button";
 import { LogOut, CalendarDays, UserCog } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
@@ -117,7 +117,7 @@ const Index = () => {
         />
       </main>
 
-      <BookingDialog
+      <DayViewDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         selectedDate={selectedDate}
