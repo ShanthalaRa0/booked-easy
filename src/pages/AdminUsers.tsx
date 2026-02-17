@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, UserCog, Trash2, Pencil } from "lucide-react";
+import { ArrowLeft, Plus, UserCog, Trash2, Pencil, LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 interface ManagedUser {
@@ -20,7 +20,7 @@ interface ManagedUser {
 }
 
 const AdminUsers = () => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -113,10 +113,16 @@ const AdminUsers = () => {
               <h1 className="font-display text-lg font-bold">User Management</h1>
             </div>
           </div>
-          <Button size="sm" onClick={() => setShowForm(!showForm)} className="gap-2">
-            <Plus className="h-4 w-4" />
-            New User
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button size="sm" onClick={() => setShowForm(!showForm)} className="gap-2">
+              <Plus className="h-4 w-4" />
+              New User
+            </Button>
+            <Button variant="ghost" size="sm" onClick={signOut} className="gap-2">
+              <LogOut className="h-4 w-4" />
+              Sign out
+            </Button>
+          </div>
         </div>
       </header>
 

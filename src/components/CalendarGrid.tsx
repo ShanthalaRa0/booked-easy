@@ -14,6 +14,11 @@ import {
   subMonths,
 } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -27,6 +32,22 @@ interface CalendarGridProps {
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+const COMPANY_COLORS = [
+  { bg: "hsl(172 66% 90%)", text: "hsl(172 66% 25%)" },
+  { bg: "hsl(220 70% 90%)", text: "hsl(220 70% 25%)" },
+  { bg: "hsl(340 65% 90%)", text: "hsl(340 65% 25%)" },
+  { bg: "hsl(45 80% 88%)", text: "hsl(45 80% 25%)" },
+  { bg: "hsl(280 55% 90%)", text: "hsl(280 55% 25%)" },
+  { bg: "hsl(15 75% 90%)", text: "hsl(15 75% 28%)" },
+  { bg: "hsl(140 50% 88%)", text: "hsl(140 50% 22%)" },
+  { bg: "hsl(200 60% 90%)", text: "hsl(200 60% 25%)" },
+];
+
+function getCompanyColorIndex(company: string, map: Map<string, number>): number {
+  if (!map.has(company)) map.set(company, map.size % COMPANY_COLORS.length);
+  return map.get(company)!;
+}
+
 const CalendarGrid = ({
   currentMonth,
   onMonthChange,
@@ -35,6 +56,14 @@ const CalendarGrid = ({
   userId,
 }: CalendarGridProps) => {
   const today = startOfDay(new Date());
+  const companyColorMap = useMemo(() => {
+    const map = new Map<string, number>();
+    bookings.forEach((b) => {
+      const c = b.booked_by_company || "Unknown";
+      if (!map.has(c)) map.set(c, map.size % COMPANY_COLORS.length);
+    });
+    return map;
+  }, [bookings]);
 
   const days = useMemo(() => {
     const monthStart = startOfMonth(currentMonth);
@@ -131,22 +160,36 @@ const CalendarGrid = ({
                 {format(day, "d")}
               </span>
               <div className="mt-1 space-y-0.5">
-                {dayBookings.slice(0, 3).map((b) => (
-                  <div
-                    key={b.id}
-                    className={`
-                      truncate rounded px-1.5 py-0.5 text-[10px] font-medium leading-tight
-                      ${
-                        b.user_id === userId
-                          ? "bg-primary/15 text-primary"
-                          : "bg-secondary text-muted-foreground"
-                      }
-                    `}
-                    title={`${b.start_time.slice(0, 5)} - ${b.end_time.slice(0, 5)} • ${(b as any).booked_by_name || b.booked_by_email}${(b as any).booked_by_company ? ` (${(b as any).booked_by_company})` : ""}`}
-                  >
-                    {b.start_time.slice(0, 5)} {b.user_id === userId ? "(You)" : (b as any).booked_by_company || ""}
-                  </div>
-                ))}
+                {dayBookings.slice(0, 3).map((b) => {
+                  const isOwn = b.user_id === userId;
+                  const company = b.booked_by_company || "Unknown";
+                  const colorIdx = getCompanyColorIndex(company, companyColorMap);
+                  const color = isOwn
+                    ? { bg: "hsl(var(--primary) / 0.12)", text: "hsl(var(--primary))" }
+                    : COMPANY_COLORS[colorIdx];
+
+                  return (
+                    <Tooltip key={b.id}>
+                      <TooltipTrigger asChild>
+                        <div
+                          className="truncate rounded px-1.5 py-0.5 text-[10px] font-medium leading-tight"
+                          style={{ backgroundColor: color.bg, color: color.text }}
+                        >
+                          <div>{b.start_time.slice(0, 5)} – {b.end_time.slice(0, 5)}</div>
+                          <div className="truncate">
+                            {isOwn ? "You" : b.booked_by_name || b.booked_by_email}
+                            {b.booked_by_company ? ` (${b.booked_by_company})` : ""}
+                          </div>
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="text-xs">
+                        <p className="font-semibold">{b.booked_by_name || b.booked_by_email}</p>
+                        {b.booked_by_company && <p>{b.booked_by_company}</p>}
+                        <p>{b.start_time.slice(0, 5)} – {b.end_time.slice(0, 5)}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  );
+                })}
                 {dayBookings.length > 3 && (
                   <div className="text-[10px] text-muted-foreground font-medium pl-1.5">
                     +{dayBookings.length - 3} more
