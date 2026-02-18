@@ -6,6 +6,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 import { ArrowLeft, Plus, UserCog, Trash2, LogOut } from "lucide-react";
 import {
@@ -27,15 +35,11 @@ interface ManagedUser {
   can_edit: boolean;
   is_deleted: boolean;
   email: string;
+  role: string;
 }
 
 const AdminUsers = () => {
-  const { user, signOut } = useAuth();
-
-  const handleSignOut = async () => {
-    await signOut();
-    navigate("/auth");
-  };
+  const { signOut } = useAuth();
   const navigate = useNavigate();
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,12 +53,15 @@ const AdminUsers = () => {
   const [username, setUsername] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [canEdit, setCanEdit] = useState(true);
+  const [role, setRole] = useState<"user" | "admin">("user");
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/auth");
+  };
 
   const callAdmin = async (body: Record<string, unknown>) => {
-    const res = await supabase.functions.invoke("admin-manage-users", {
-      body,
-    });
-    return res;
+    return supabase.functions.invoke("admin-manage-users", { body });
   };
 
   const fetchUsers = async () => {
@@ -81,6 +88,7 @@ const AdminUsers = () => {
       username,
       company_name: companyName,
       can_edit: canEdit,
+      role,
     });
     setSubmitting(false);
 
@@ -93,6 +101,7 @@ const AdminUsers = () => {
       setUsername("");
       setCompanyName("");
       setCanEdit(true);
+      setRole("user");
       setShowForm(false);
       fetchUsers();
     }
@@ -181,6 +190,18 @@ const AdminUsers = () => {
                   <Label>Company Name</Label>
                   <Input value={companyName} onChange={(e) => setCompanyName(e.target.value)} required placeholder="Acme Inc" />
                 </div>
+                <div className="space-y-2">
+                  <Label>Role</Label>
+                  <Select value={role} onValueChange={(v) => setRole(v as "user" | "admin")}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="user">User</SelectItem>
+                      <SelectItem value="admin">Admin</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
                 <div className="flex items-center gap-3 sm:col-span-2">
                   <Switch checked={canEdit} onCheckedChange={setCanEdit} />
                   <Label>Can edit calendar (book/cancel slots)</Label>
@@ -204,10 +225,17 @@ const AdminUsers = () => {
             {users.map((u) => (
               <Card key={u.user_id} className={u.is_deleted ? "opacity-60" : ""}>
                 <CardContent className="flex items-center justify-between py-4">
-                  <div>
-                    <div className="font-medium">{u.username}</div>
-                    <div className="text-sm text-muted-foreground">
-                      {u.email} • {u.company_name}
+                  <div className="flex items-center gap-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium">{u.username}</span>
+                        <Badge variant={u.role === "admin" ? "default" : "secondary"} className="text-[10px] px-1.5 py-0">
+                          {u.role === "admin" ? "Admin" : "User"}
+                        </Badge>
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        {u.email} • {u.company_name}
+                      </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-6">
