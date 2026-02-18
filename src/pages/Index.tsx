@@ -10,24 +10,26 @@ import { LogOut, CalendarDays, UserCog } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import { startOfMonth, endOfMonth, format } from "date-fns";
 import { toast } from "sonner";
+import { useLanguage } from "@/i18n/useLanguage";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const Index = () => {
   const { user, loading, signOut } = useAuth();
   const { profile, isAdmin, loading: profileLoading } = useProfile(user?.id);
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [bookings, setBookings] = useState<Tables<"bookings">[]>([]);
   const [roomId, setRoomId] = useState<string>("");
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  // If user is deleted, sign out
   useEffect(() => {
     if (profile?.is_deleted) {
-      toast.error("Your account has been disabled.");
+      toast.error(t("account.disabled"));
       signOut();
     }
-  }, [profile, signOut]);
+  }, [profile, signOut, t]);
 
   const fetchBookings = useCallback(async () => {
     if (!roomId) return;
@@ -61,7 +63,7 @@ const Index = () => {
   if (loading || profileLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="animate-pulse text-muted-foreground">Loading...</div>
+        <div className="animate-pulse text-muted-foreground">{t("app.loading")}</div>
       </div>
     );
   }
@@ -84,24 +86,25 @@ const Index = () => {
               <CalendarDays className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h1 className="font-display text-lg font-bold leading-tight">Room Bookings</h1>
+              <h1 className="font-display text-lg font-bold leading-tight">{t("app.title")}</h1>
               <p className="text-xs text-muted-foreground">
                 {profile?.username || user.email}
                 {profile?.company_name ? ` • ${profile.company_name}` : ""}
-                {!canEdit && " (View Only)"}
+                {!canEdit && ` ${t("app.viewOnly")}`}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <LanguageSwitcher />
             {isAdmin && (
               <Button variant="outline" size="sm" onClick={() => navigate("/admin/users")} className="gap-2">
                 <UserCog className="h-4 w-4" />
-                Users
+                {t("nav.users")}
               </Button>
             )}
             <Button variant="ghost" size="sm" onClick={signOut} className="gap-2">
               <LogOut className="h-4 w-4" />
-              Sign out
+              {t("nav.signOut")}
             </Button>
           </div>
         </div>

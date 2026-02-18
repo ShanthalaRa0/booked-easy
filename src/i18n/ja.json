@@ -1,0 +1,82 @@
+{
+  "app": {
+    "title": "会議室予約",
+    "loading": "読み込み中...",
+    "viewOnly": "（閲覧のみ）"
+  },
+  "nav": {
+    "users": "ユーザー",
+    "signOut": "ログアウト"
+  },
+  "auth": {
+    "welcomeBack": "おかえりなさい",
+    "signInDescription": "会議室予約を管理するためにサインインしてください",
+    "email": "メールアドレス",
+    "emailPlaceholder": "user@company.com",
+    "password": "パスワード",
+    "passwordPlaceholder": "••••••••",
+    "signIn": "サインイン",
+    "pleaseWait": "お待ちください..."
+  },
+  "calendar": {
+    "today": "今日",
+    "you": "自分",
+    "more": "+{count} 件",
+    "weekdays": ["日", "月", "火", "水", "木", "金", "土"]
+  },
+  "dayView": {
+    "dragHint": "タイムグリッドをクリック＆ドラッグして予約枠を選択してください（30分～4時間）。",
+    "viewOnly": "この日の予約を表示します。",
+    "minBooking": "最短予約時間は30分です",
+    "maxBooking": "最長予約時間は4時間です",
+    "overlapError": "既存の予約と重複しています",
+    "pastError": "過去の時間は予約できません",
+    "cancel": "キャンセル",
+    "book": "予約",
+    "booking": "予約中...",
+    "bookingCreated": "予約が作成されました！",
+    "slotAlreadyBooked": "この枠はすでに予約されています！",
+    "bookingCancelled": "予約がキャンセルされました。"
+  },
+  "admin": {
+    "userManagement": "ユーザー管理",
+    "newUser": "新規ユーザー",
+    "createNewUser": "新規ユーザー作成",
+    "email": "メールアドレス",
+    "password": "パスワード",
+    "username": "ユーザー名",
+    "companyName": "会社名",
+    "role": "役割",
+    "roleAdmin": "管理者",
+    "roleUser": "ユーザー",
+    "canEdit": "編集可",
+    "canEditDescription": "カレンダーの編集（予約・キャンセル）を許可",
+    "disabled": "無効",
+    "createUser": "ユーザー作成",
+    "creating": "作成中...",
+    "loadingUsers": "ユーザーを読み込み中...",
+    "noUsers": "ユーザーがいません。上から作成してください。",
+    "userCreated": "ユーザーが正常に作成されました！",
+    "failedCreate": "ユーザーの作成に失敗しました",
+    "failedLoad": "ユーザーの読み込みに失敗しました",
+    "failedUpdate": "ユーザーの更新に失敗しました",
+    "userUpdated": "ユーザーが更新されました",
+    "deleteUser": "ユーザー削除",
+    "deleteConfirm": "選択したユーザーを削除してもよろしいですか - {userName}？",
+    "confirm": "確認",
+    "userDeleted": "ユーザーが正常に削除されました",
+    "failedDelete": "ユーザーの削除に失敗しました"
+  },
+  "notFound": {
+    "title": "404",
+    "message": "ページが見つかりません",
+    "returnHome": "ホームに戻る"
+  },
+  "language": {
+    "en": "English",
+    "ja": "日本語"
+  },
+  "account": {
+    "disabled": "アカウントが無効になりました。"
+  }
+}

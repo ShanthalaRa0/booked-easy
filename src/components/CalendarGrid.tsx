@@ -13,6 +13,7 @@ import {
   addMonths,
   subMonths,
 } from "date-fns";
+import { ja, enUS } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   Tooltip,
@@ -21,6 +22,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import type { Tables } from "@/integrations/supabase/types";
+import { useLanguage, useWeekdays } from "@/i18n/useLanguage";
 
 interface CalendarGridProps {
   currentMonth: Date;
@@ -29,8 +31,6 @@ interface CalendarGridProps {
   bookings: Tables<"bookings">[];
   userId: string;
 }
-
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const COMPANY_COLORS = [
   { bg: "hsl(172 66% 90%)", text: "hsl(172 66% 25%)" },
@@ -56,6 +56,10 @@ const CalendarGrid = ({
   userId,
 }: CalendarGridProps) => {
   const today = startOfDay(new Date());
+  const { t, language } = useLanguage();
+  const weekdays = useWeekdays();
+  const dateLocale = language === "ja" ? ja : enUS;
+
   const companyColorMap = useMemo(() => {
     const map = new Map<string, number>();
     bookings.forEach((b) => {
@@ -89,7 +93,7 @@ const CalendarGrid = ({
       {/* Header */}
       <div className="flex items-center justify-between px-6 py-4 border-b border-border/50">
         <h2 className="font-display text-xl font-bold">
-          {format(currentMonth, "MMMM yyyy")}
+          {format(currentMonth, "MMMM yyyy", { locale: dateLocale })}
         </h2>
         <div className="flex gap-1">
           <Button
@@ -105,7 +109,7 @@ const CalendarGrid = ({
             onClick={() => onMonthChange(new Date())}
             className="text-xs font-medium"
           >
-            Today
+            {t("calendar.today")}
           </Button>
           <Button
             variant="ghost"
@@ -119,7 +123,7 @@ const CalendarGrid = ({
 
       {/* Weekday headers */}
       <div className="grid grid-cols-7 border-b border-border/50">
-        {WEEKDAYS.map((day) => (
+        {weekdays.map((day) => (
           <div
             key={day}
             className="px-2 py-2.5 text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground"
@@ -177,7 +181,7 @@ const CalendarGrid = ({
                         >
                           <div>{b.start_time.slice(0, 5)} – {b.end_time.slice(0, 5)}</div>
                           <div className="truncate">
-                            {isOwn ? "You" : b.booked_by_name || b.booked_by_email}
+                            {isOwn ? t("calendar.you") : b.booked_by_name || b.booked_by_email}
                             {b.booked_by_company ? ` (${b.booked_by_company})` : ""}
                           </div>
                         </div>
@@ -192,7 +196,7 @@ const CalendarGrid = ({
                 })}
                 {dayBookings.length > 3 && (
                   <div className="text-[10px] text-muted-foreground font-medium pl-1.5">
-                    +{dayBookings.length - 3} more
+                    {t("calendar.more", { count: dayBookings.length - 3 })}
                   </div>
                 )}
               </div>

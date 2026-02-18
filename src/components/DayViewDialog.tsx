@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback, useRef } from "react";
 import { format, isToday, isBefore, startOfDay } from "date-fns";
+import { ja, enUS } from "date-fns/locale";
 import {
   Dialog,
   DialogContent,
@@ -8,16 +9,16 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
-import { CalendarDays, Clock, Trash2 } from "lucide-react";
+import { CalendarDays, Trash2 } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useLanguage } from "@/i18n/useLanguage";
 
 interface DayViewDialogProps {
   open: boolean;
@@ -35,9 +36,9 @@ interface DayViewDialogProps {
 
 const SLOT_START_HOUR = 6;
 const SLOT_END_HOUR = 23;
-const TOTAL_SLOTS = (SLOT_END_HOUR - SLOT_START_HOUR) * 4; // 68 slots of 15 min
-const MIN_SLOTS = 2; // 30 min
-const MAX_SLOTS = 16; // 4 hours
+const TOTAL_SLOTS = (SLOT_END_HOUR - SLOT_START_HOUR) * 4;
+const MIN_SLOTS = 2;
+const MAX_SLOTS = 16;
 
 function slotToTime(index: number): string {
   const totalMinutes = (SLOT_START_HOUR * 60) + (index * 15);
@@ -53,13 +54,6 @@ function slotToTimeWithSeconds(index: number): string {
 function timeToSlot(time: string): number {
   const [h, m] = time.split(":").map(Number);
   return (h - SLOT_START_HOUR) * 4 + Math.floor(m / 15);
-}
-
-function formatTime12(time24: string): string {
-  const [h, m] = time24.split(":").map(Number);
-  const ampm = h >= 12 ? "PM" : "AM";
-  const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
-  return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
 }
 
 const COMPANY_COLORS = [
@@ -93,6 +87,8 @@ const DayViewDialog = ({
   canEdit,
   onBookingChange,
 }: DayViewDialogProps) => {
+  const { t, language } = useLanguage();
+  const dateLocale = language === "ja" ? ja : enUS;
   const [dragStart, setDragStart] = useState<number | null>(null);
   const [dragEnd, setDragEnd] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -105,7 +101,6 @@ const DayViewDialog = ({
 
   const companyColorMap = useMemo(() => new Map<string, number>(), [dayBookings]);
 
-  // Build occupancy map: slot index → booking
   const occupancy = useMemo(() => {
     const map = new Map<number, Tables<"bookings">>();
     dayBookings.forEach((b) => {
@@ -142,15 +137,14 @@ const DayViewDialog = ({
     if (!selectionRange) return null;
     const { start, end } = selectionRange;
     const count = end - start + 1;
-    if (count < MIN_SLOTS) return "Minimum booking is 30 minutes";
-    if (count > MAX_SLOTS) return "Maximum booking is 4 hours";
-    // Check overlap
+    if (count < MIN_SLOTS) return t("dayView.minBooking");
+    if (count > MAX_SLOTS) return t("dayView.maxBooking");
     for (let i = start; i <= end; i++) {
-      if (occupancy.has(i)) return "Selection overlaps with an existing booking";
-      if (isSlotInPast(i)) return "Cannot book in the past";
+      if (occupancy.has(i)) return t("dayView.overlapError");
+      if (isSlotInPast(i)) return t("dayView.pastError");
     }
     return null;
-  }, [selectionRange, occupancy, currentSlotIndex, isPast, isDateToday]);
+  }, [selectionRange, occupancy, currentSlotIndex, isPast, isDateToday, t]);
 
   const handleMouseDown = (idx: number) => {
     if (!canEdit || occupancy.has(idx) || isSlotInPast(idx)) return;
@@ -161,7 +155,6 @@ const DayViewDialog = ({
 
   const handleMouseEnter = (idx: number) => {
     if (!isDragging.current) return;
-    // Clamp to valid range
     let newEnd = idx;
     if (newEnd < 0) newEnd = 0;
     if (newEnd >= TOTAL_SLOTS) newEnd = TOTAL_SLOTS - 1;
@@ -198,12 +191,12 @@ const DayViewDialog = ({
 
     if (error) {
       if (error.code === "23505") {
-        toast.error("This slot is already booked!");
+        toast.error(t("dayView.slotAlreadyBooked"));
       } else {
         toast.error(error.message);
       }
     } else {
-      toast.success("Booking created!");
+      toast.success(t("dayView.bookingCreated"));
       clearSelection();
       onBookingChange();
     }
@@ -214,15 +207,12 @@ const DayViewDialog = ({
     if (error) {
       toast.error(error.message);
     } else {
-      toast.success("Booking cancelled.");
+      toast.success(t("dayView.bookingCancelled"));
       onBookingChange();
     }
   };
 
   if (!selectedDate) return null;
-
-  // Group bookings for the sidebar list
-  const sortedBookings = [...dayBookings].sort((a, b) => a.start_time.localeCompare(b.start_time));
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) clearSelection(); onOpenChange(v); }}>
@@ -230,17 +220,16 @@ const DayViewDialog = ({
         <DialogHeader className="px-6 pt-6 pb-2">
           <DialogTitle className="font-display flex items-center gap-2">
             <CalendarDays className="h-5 w-5 text-primary" />
-            {format(selectedDate, "EEEE, MMMM d, yyyy")}
+            {format(selectedDate, "EEEE, MMMM d, yyyy", { locale: dateLocale })}
           </DialogTitle>
           <DialogDescription>
             {canEdit && !isPast
-              ? "Click and drag on the time grid to select a booking slot (30 min – 4 hours)."
-              : "View bookings for this day."}
+              ? t("dayView.dragHint")
+              : t("dayView.viewOnly")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-1 overflow-hidden gap-0">
-          {/* Time grid */}
           <div
             className="flex-1 overflow-y-auto px-4 pb-4 select-none"
             onMouseUp={handleMouseUp}
@@ -254,14 +243,10 @@ const DayViewDialog = ({
                 const past = isSlotInPast(idx);
                 const time = slotToTime(idx);
 
-                // For booked slots, check if it's the first slot of a booking
                 const isBookingStart = booked && timeToSlot(booked.start_time) === idx;
                 const bookingSlotCount = booked ? timeToSlot(booked.end_time) - timeToSlot(booked.start_time) : 0;
 
-                if (booked && !isBookingStart) {
-                  // Render nothing for continuation slots of a booking (handled by spanning)
-                  return null;
-                }
+                if (booked && !isBookingStart) return null;
 
                 if (booked && isBookingStart) {
                   const color = booked.user_id === userId
@@ -304,7 +289,7 @@ const DayViewDialog = ({
                       <TooltipContent side="right" className="text-xs">
                         <p className="font-semibold">{booked.booked_by_name || booked.booked_by_email}</p>
                         {booked.booked_by_company && <p>{booked.booked_by_company}</p>}
-                        <p>{formatTime12(booked.start_time.slice(0, 5))} – {formatTime12(booked.end_time.slice(0, 5))}</p>
+                        <p>{booked.start_time.slice(0, 5)} – {booked.end_time.slice(0, 5)}</p>
                       </TooltipContent>
                     </Tooltip>
                   );
@@ -325,7 +310,7 @@ const DayViewDialog = ({
                     onMouseEnter={() => handleMouseEnter(idx)}
                   >
                     <span className={`w-14 shrink-0 text-right pr-2 font-medium ${isHourStart ? "text-foreground" : "text-muted-foreground/50"}`}>
-                      {isHourStart ? formatTime12(time) : ""}
+                      {isHourStart ? time : ""}
                     </span>
                     <div className="flex-1 h-full" />
                   </div>
@@ -335,12 +320,11 @@ const DayViewDialog = ({
           </div>
         </div>
 
-        {/* Selection footer */}
         {selectionRange && canEdit && (
           <div className="border-t px-6 py-3 flex items-center justify-between gap-3 bg-card">
             <div className="text-sm">
               <span className="font-medium">
-                {formatTime12(slotToTime(selectionRange.start))} – {formatTime12(slotToTime(selectionRange.end + 1))}
+                {slotToTime(selectionRange.start)} – {slotToTime(selectionRange.end + 1)}
               </span>
               {selectionError && (
                 <span className="ml-2 text-destructive text-xs">{selectionError}</span>
@@ -348,10 +332,10 @@ const DayViewDialog = ({
             </div>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={clearSelection}>
-                Cancel
+                {t("dayView.cancel")}
               </Button>
               <Button size="sm" onClick={handleBook} disabled={!!selectionError || submitting}>
-                {submitting ? "Booking..." : "Book"}
+                {submitting ? t("dayView.booking") : t("dayView.book")}
               </Button>
             </div>
           </div>
