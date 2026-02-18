@@ -168,6 +168,26 @@ Deno.serve(async (req) => {
       });
     }
 
+    if (action === "delete-user") {
+      const { user_id } = payload;
+
+      // Delete profile, role, bookings, then auth user
+      await supabaseAdmin.from("bookings").delete().eq("user_id", user_id);
+      await supabaseAdmin.from("user_roles").delete().eq("user_id", user_id);
+      await supabaseAdmin.from("profiles").delete().eq("user_id", user_id);
+      const { error: authErr } = await supabaseAdmin.auth.admin.deleteUser(user_id);
+      if (authErr) {
+        return new Response(JSON.stringify({ error: authErr.message }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      return new Response(JSON.stringify({ success: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     if (action === "list-users") {
       const { data: profiles } = await supabaseAdmin
         .from("profiles")

@@ -7,7 +7,17 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, UserCog, Trash2, Pencil, LogOut } from "lucide-react";
+import { ArrowLeft, Plus, UserCog, Trash2, LogOut } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useNavigate } from "react-router-dom";
 
 interface ManagedUser {
@@ -31,6 +41,7 @@ const AdminUsers = () => {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<ManagedUser | null>(null);
 
   // Form state
   const [email, setEmail] = useState("");
@@ -103,6 +114,21 @@ const AdminUsers = () => {
       toast.success("User updated");
       fetchUsers();
     }
+  };
+
+  const handleDeleteUser = async () => {
+    if (!deleteTarget) return;
+    const { data, error } = await callAdmin({
+      action: "delete-user",
+      user_id: deleteTarget.user_id,
+    });
+    if (error || data?.error) {
+      toast.error(data?.error || "Failed to delete user");
+    } else {
+      toast.success("User deleted successfully");
+      fetchUsers();
+    }
+    setDeleteTarget(null);
   };
 
   return (
@@ -199,6 +225,14 @@ const AdminUsers = () => {
                       />
                       <Label className="text-xs whitespace-nowrap text-destructive">Disabled</Label>
                     </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => setDeleteTarget(u)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
@@ -206,6 +240,23 @@ const AdminUsers = () => {
           </div>
         )}
       </main>
+
+      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete User</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure to delete the selected user - {deleteTarget?.username}?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteUser} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Confirm
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
