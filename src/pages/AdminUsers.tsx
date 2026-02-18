@@ -27,6 +27,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "@/i18n/useLanguage";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 interface ManagedUser {
   user_id: string;
@@ -41,13 +43,13 @@ interface ManagedUser {
 const AdminUsers = () => {
   const { signOut } = useAuth();
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ManagedUser | null>(null);
 
-  // Form state
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -67,7 +69,7 @@ const AdminUsers = () => {
   const fetchUsers = async () => {
     const { data, error } = await callAdmin({ action: "list-users" });
     if (error) {
-      toast.error("Failed to load users");
+      toast.error(t("admin.failedLoad"));
     } else {
       setUsers(data.users || []);
     }
@@ -93,9 +95,9 @@ const AdminUsers = () => {
     setSubmitting(false);
 
     if (error || data?.error) {
-      toast.error(data?.error || "Failed to create user");
+      toast.error(data?.error || t("admin.failedCreate"));
     } else {
-      toast.success("User created successfully!");
+      toast.success(t("admin.userCreated"));
       setEmail("");
       setPassword("");
       setUsername("");
@@ -118,9 +120,9 @@ const AdminUsers = () => {
       [field]: value,
     });
     if (error || data?.error) {
-      toast.error("Failed to update user");
+      toast.error(t("admin.failedUpdate"));
     } else {
-      toast.success("User updated");
+      toast.success(t("admin.userUpdated"));
       fetchUsers();
     }
   };
@@ -132,9 +134,9 @@ const AdminUsers = () => {
       user_id: deleteTarget.user_id,
     });
     if (error || data?.error) {
-      toast.error(data?.error || "Failed to delete user");
+      toast.error(data?.error || t("admin.failedDelete"));
     } else {
-      toast.success("User deleted successfully");
+      toast.success(t("admin.userDeleted"));
       fetchUsers();
     }
     setDeleteTarget(null);
@@ -150,17 +152,18 @@ const AdminUsers = () => {
             </Button>
             <div className="flex items-center gap-2">
               <UserCog className="h-5 w-5 text-primary" />
-              <h1 className="font-display text-lg font-bold">User Management</h1>
+              <h1 className="font-display text-lg font-bold">{t("admin.userManagement")}</h1>
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <LanguageSwitcher />
             <Button size="sm" onClick={() => setShowForm(!showForm)} className="gap-2">
               <Plus className="h-4 w-4" />
-              New User
+              {t("admin.newUser")}
             </Button>
             <Button variant="ghost" size="sm" onClick={handleSignOut} className="gap-2">
               <LogOut className="h-4 w-4" />
-              Sign out
+              {t("nav.signOut")}
             </Button>
           </div>
         </div>
@@ -170,45 +173,45 @@ const AdminUsers = () => {
         {showForm && (
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Create New User</CardTitle>
+              <CardTitle className="text-base">{t("admin.createNewUser")}</CardTitle>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleCreate} className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label>Email</Label>
+                  <Label>{t("admin.email")}</Label>
                   <Input value={email} onChange={(e) => setEmail(e.target.value)} required type="email" placeholder="user@company.com" />
                 </div>
                 <div className="space-y-2">
-                  <Label>Password</Label>
+                  <Label>{t("admin.password")}</Label>
                   <Input value={password} onChange={(e) => setPassword(e.target.value)} required type="password" minLength={6} placeholder="••••••••" />
                 </div>
                 <div className="space-y-2">
-                  <Label>Username</Label>
+                  <Label>{t("admin.username")}</Label>
                   <Input value={username} onChange={(e) => setUsername(e.target.value)} required placeholder="John Doe" />
                 </div>
                 <div className="space-y-2">
-                  <Label>Company Name</Label>
+                  <Label>{t("admin.companyName")}</Label>
                   <Input value={companyName} onChange={(e) => setCompanyName(e.target.value)} required placeholder="Acme Inc" />
                 </div>
                 <div className="space-y-2">
-                  <Label>Role</Label>
+                  <Label>{t("admin.role")}</Label>
                   <Select value={role} onValueChange={(v) => setRole(v as "user" | "admin")}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="user">User</SelectItem>
-                      <SelectItem value="admin">Admin</SelectItem>
+                      <SelectItem value="user">{t("admin.roleUser")}</SelectItem>
+                      <SelectItem value="admin">{t("admin.roleAdmin")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="flex items-center gap-3 sm:col-span-2">
                   <Switch checked={canEdit} onCheckedChange={setCanEdit} />
-                  <Label>Can edit calendar (book/cancel slots)</Label>
+                  <Label>{t("admin.canEditDescription")}</Label>
                 </div>
                 <div className="sm:col-span-2">
                   <Button type="submit" disabled={submitting}>
-                    {submitting ? "Creating..." : "Create User"}
+                    {submitting ? t("admin.creating") : t("admin.createUser")}
                   </Button>
                 </div>
               </form>
@@ -217,9 +220,9 @@ const AdminUsers = () => {
         )}
 
         {loading ? (
-          <div className="text-center py-12 text-muted-foreground">Loading users...</div>
+          <div className="text-center py-12 text-muted-foreground">{t("admin.loadingUsers")}</div>
         ) : users.length === 0 ? (
-          <div className="text-center py-12 text-muted-foreground">No users yet. Create one above.</div>
+          <div className="text-center py-12 text-muted-foreground">{t("admin.noUsers")}</div>
         ) : (
           <div className="space-y-3">
             {users.map((u) => (
@@ -230,7 +233,7 @@ const AdminUsers = () => {
                       <div className="flex items-center gap-2">
                         <span className="font-medium">{u.username}</span>
                         <Badge variant={u.role === "admin" ? "default" : "secondary"} className="text-[10px] px-1.5 py-0">
-                          {u.role === "admin" ? "Admin" : "User"}
+                          {u.role === "admin" ? t("admin.roleAdmin") : t("admin.roleUser")}
                         </Badge>
                       </div>
                       <div className="text-sm text-muted-foreground">
@@ -244,14 +247,14 @@ const AdminUsers = () => {
                         checked={u.can_edit}
                         onCheckedChange={(v) => handleToggle(u.user_id, "can_edit", v)}
                       />
-                      <Label className="text-xs whitespace-nowrap">Can Edit</Label>
+                      <Label className="text-xs whitespace-nowrap">{t("admin.canEdit")}</Label>
                     </div>
                     <div className="flex items-center gap-2">
                       <Switch
                         checked={u.is_deleted}
                         onCheckedChange={(v) => handleToggle(u.user_id, "is_deleted", v)}
                       />
-                      <Label className="text-xs whitespace-nowrap text-destructive">Disabled</Label>
+                      <Label className="text-xs whitespace-nowrap text-destructive">{t("admin.disabled")}</Label>
                     </div>
                     <Button
                       variant="ghost"
@@ -272,15 +275,15 @@ const AdminUsers = () => {
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete User</AlertDialogTitle>
+            <AlertDialogTitle>{t("admin.deleteUser")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure to delete the selected user - {deleteTarget?.username}?
+              {t("admin.deleteConfirm", { userName: deleteTarget?.username || "" })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("dayView.cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDeleteUser} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Confirm
+              {t("admin.confirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,0 +1,82 @@
+{
+  "app": {
+    "title": "Room Bookings",
+    "loading": "Loading...",
+    "viewOnly": "(View Only)"
+  },
+  "nav": {
+    "users": "Users",
+    "signOut": "Sign out"
+  },
+  "auth": {
+    "welcomeBack": "Welcome back",
+    "signInDescription": "Sign in to manage your meeting room bookings",
+    "email": "Email",
+    "emailPlaceholder": "you@company.com",
+    "password": "Password",
+    "passwordPlaceholder": "••••••••",
+    "signIn": "Sign In",
+    "pleaseWait": "Please wait..."
+  },
+  "calendar": {
+    "today": "Today",
+    "you": "You",
+    "more": "+{count} more",
+    "weekdays": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+  },
+  "dayView": {
+    "dragHint": "Click and drag on the time grid to select a booking slot (30 min – 4 hours).",
+    "viewOnly": "View bookings for this day.",
+    "minBooking": "Minimum booking is 30 minutes",
+    "maxBooking": "Maximum booking is 4 hours",
+    "overlapError": "Selection overlaps with an existing booking",
+    "pastError": "Cannot book in the past",
+    "cancel": "Cancel",
+    "book": "Book",
+    "booking": "Booking...",
+    "bookingCreated": "Booking created!",
+    "slotAlreadyBooked": "This slot is already booked!",
+    "bookingCancelled": "Booking cancelled."
+  },
+  "admin": {
+    "userManagement": "User Management",
+    "newUser": "New User",
+    "createNewUser": "Create New User",
+    "email": "Email",
+    "password": "Password",
+    "username": "Username",
+    "companyName": "Company Name",
+    "role": "Role",
+    "roleAdmin": "Admin",
+    "roleUser": "User",
+    "canEdit": "Can Edit",
+    "canEditDescription": "Can edit calendar (book/cancel slots)",
+    "disabled": "Disabled",
+    "createUser": "Create User",
+    "creating": "Creating...",
+    "loadingUsers": "Loading users...",
+    "noUsers": "No users yet. Create one above.",
+    "userCreated": "User created successfully!",
+    "failedCreate": "Failed to create user",
+    "failedLoad": "Failed to load users",
+    "failedUpdate": "Failed to update user",
+    "userUpdated": "User updated",
+    "deleteUser": "Delete User",
+    "deleteConfirm": "Are you sure to delete the selected user - {userName}?",
+    "confirm": "Confirm",
+    "userDeleted": "User deleted successfully",
+    "failedDelete": "Failed to delete user"
+  },
+  "notFound": {
+    "title": "404",
+    "message": "Oops! Page not found",
+    "returnHome": "Return to Home"
+  },
+  "language": {
+    "en": "English",
+    "ja": "日本語"
+  },
+  "account": {
+    "disabled": "Your account has been disabled."
+  }
+}
