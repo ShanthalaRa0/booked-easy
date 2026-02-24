@@ -33,7 +33,11 @@ const Auth = () => {
     const { error } = await signIn(email, password);
     setSubmitting(false);
     if (error) {
-      toast.error(error.message);
+      if (error.message === "ACCOUNT_DISABLED") {
+        toast.error(t("account.disabled"));
+      } else {
+        toast.error(error.message);
+      }
     }
   };
 

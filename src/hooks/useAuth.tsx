@@ -37,8 +37,24 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error: error as Error | null };
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return { error: error as Error | null };
+
+    // Check if the user's profile is marked as deleted/disabled
+    if (data?.user) {
+      const { data: profileData } = await supabase
+        .from("profiles")
+        .select("is_deleted")
+        .eq("user_id", data.user.id)
+        .maybeSingle();
+
+      if (profileData?.is_deleted) {
+        await supabase.auth.signOut();
+        return { error: new Error("ACCOUNT_DISABLED") };
+      }
+    }
+
+    return { error: null };
   };
 
   const signUp = async (email: string, password: string) => {
