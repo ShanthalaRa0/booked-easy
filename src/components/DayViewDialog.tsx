@@ -9,10 +9,11 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
-import { CalendarDays, Trash2 } from "lucide-react";
+import { CalendarDays, Trash2, Clock } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -93,6 +94,9 @@ const DayViewDialog = ({
   const [dragEnd, setDragEnd] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const isDragging = useRef(false);
+  const [manualStart, setManualStart] = useState("");
+  const [manualEnd, setManualEnd] = useState("");
+  const [manualError, setManualError] = useState<string | null>(null);
 
   const dateStr = selectedDate ? format(selectedDate, "yyyy-MM-dd") : "";
   const dayBookings = bookings.filter((b) => b.date === dateStr);
@@ -168,6 +172,9 @@ const DayViewDialog = ({
   const clearSelection = () => {
     setDragStart(null);
     setDragEnd(null);
+    setManualStart("");
+    setManualEnd("");
+    setManualError(null);
   };
 
   const handleBook = async () => {
@@ -208,6 +215,77 @@ const DayViewDialog = ({
       toast.error(error.message);
     } else {
       toast.success(t("dayView.bookingCancelled"));
+      onBookingChange();
+    }
+  };
+
+  const validateAndBookManual = async () => {
+    const timeRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
+    if (!timeRegex.test(manualStart) || !timeRegex.test(manualEnd)) {
+      setManualError(t("dayView.invalidTimeFormat"));
+      return;
+    }
+    const [sh, sm] = manualStart.split(":").map(Number);
+    const [eh, em] = manualEnd.split(":").map(Number);
+    if (sm % 15 !== 0 || em % 15 !== 0) {
+      setManualError(t("dayView.notAligned"));
+      return;
+    }
+    const startMins = sh * 60 + sm;
+    const endMins = eh * 60 + em;
+    if (endMins <= startMins) {
+      setManualError(t("dayView.endBeforeStart"));
+      return;
+    }
+    if (sh < SLOT_START_HOUR || eh > SLOT_END_HOUR || (eh === SLOT_END_HOUR && em > 0)) {
+      setManualError(t("dayView.outsideHours"));
+      return;
+    }
+    const durationSlots = (endMins - startMins) / 15;
+    if (durationSlots < MIN_SLOTS) {
+      setManualError(t("dayView.minBooking"));
+      return;
+    }
+    if (durationSlots > MAX_SLOTS) {
+      setManualError(t("dayView.maxBooking"));
+      return;
+    }
+    const mStartSlot = (sh - SLOT_START_HOUR) * 4 + sm / 15;
+    const mEndSlot = (eh - SLOT_START_HOUR) * 4 + em / 15;
+    for (let i = mStartSlot; i < mEndSlot; i++) {
+      if (occupancy.has(i)) {
+        setManualError(t("dayView.overlapError"));
+        return;
+      }
+      if (isSlotInPast(i)) {
+        setManualError(t("dayView.pastError"));
+        return;
+      }
+    }
+    setManualError(null);
+    setSubmitting(true);
+    const startTime = `${manualStart}:00`;
+    const endTime = `${manualEnd}:00`;
+    const { error } = await supabase.from("bookings").insert({
+      user_id: userId,
+      room_id: roomId,
+      date: dateStr,
+      start_time: startTime,
+      end_time: endTime,
+      booked_by_email: userEmail,
+      booked_by_name: userName,
+      booked_by_company: userCompany,
+    });
+    setSubmitting(false);
+    if (error) {
+      if (error.code === "23505") {
+        toast.error(t("dayView.slotAlreadyBooked"));
+      } else {
+        toast.error(error.message);
+      }
+    } else {
+      toast.success(t("dayView.bookingCreated"));
+      clearSelection();
       onBookingChange();
     }
   };
@@ -319,6 +397,40 @@ const DayViewDialog = ({
             </div>
           </div>
         </div>
+
+        {canEdit && !isPast && (
+          <div className="border-t px-6 py-3 bg-card">
+            <div className="flex items-center gap-2 mb-2 text-xs text-muted-foreground">
+              <Clock className="h-3.5 w-3.5" />
+              {t("dayView.manualBookHint")}
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Input
+                type="text"
+                placeholder="HH:mm"
+                value={manualStart}
+                onChange={(e) => { setManualStart(e.target.value); setManualError(null); }}
+                className="w-24 h-8 text-sm"
+                aria-label={t("dayView.startTime")}
+              />
+              <span className="text-muted-foreground text-sm">–</span>
+              <Input
+                type="text"
+                placeholder="HH:mm"
+                value={manualEnd}
+                onChange={(e) => { setManualEnd(e.target.value); setManualError(null); }}
+                className="w-24 h-8 text-sm"
+                aria-label={t("dayView.endTime")}
+              />
+              <Button size="sm" onClick={validateAndBookManual} disabled={submitting || !manualStart || !manualEnd}>
+                {submitting ? t("dayView.booking") : t("dayView.book")}
+              </Button>
+            </div>
+            {manualError && (
+              <p className="text-destructive text-xs mt-1.5">{manualError}</p>
+            )}
+          </div>
+        )}
 
         {selectionRange && canEdit && (
           <div className="border-t px-6 py-3 flex items-center justify-between gap-3 bg-card">
