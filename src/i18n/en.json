@@ -36,7 +36,14 @@
     "booking": "Booking...",
     "bookingCreated": "Booking created!",
     "slotAlreadyBooked": "This slot is already booked!",
-    "bookingCancelled": "Booking cancelled."
+    "bookingCancelled": "Booking cancelled.",
+    "startTime": "Start Time",
+    "endTime": "End Time",
+    "manualBookHint": "Or enter times manually:",
+    "invalidTimeFormat": "Please enter a valid time in 24-hour format (HH:mm).",
+    "endBeforeStart": "End time must be later than start time.",
+    "outsideHours": "Selected time is outside allowed booking hours (06:00–23:00).",
+    "notAligned": "Times must align to 15-minute intervals (00, 15, 30, 45)."
   },
   "admin": {
     "userManagement": "User Management",

@@ -36,7 +36,14 @@
     "booking": "予約中...",
     "bookingCreated": "予約が作成されました！",
     "slotAlreadyBooked": "この枠はすでに予約されています！",
-    "bookingCancelled": "予約がキャンセルされました。"
+    "bookingCancelled": "予約がキャンセルされました。",
+    "startTime": "開始時間",
+    "endTime": "終了時間",
+    "manualBookHint": "または手動で時間を入力：",
+    "invalidTimeFormat": "24時間形式（HH:mm）で有効な時間を入力してください。",
+    "endBeforeStart": "終了時間は開始時間より後でなければなりません。",
+    "outsideHours": "選択した時間は予約可能時間外です（06:00〜23:00）。",
+    "notAligned": "時間は15分単位（00、15、30、45）に合わせてください。"
   },
   "admin": {
     "userManagement": "ユーザー管理",
