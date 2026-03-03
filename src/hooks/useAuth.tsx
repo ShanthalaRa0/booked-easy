@@ -48,7 +48,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         .eq("user_id", data.user.id)
         .maybeSingle();
 
-      if (profileData?.is_deleted) {
+      if (!profileData || profileData.is_deleted) {
         await supabase.auth.signOut();
         return { error: new Error("ACCOUNT_DISABLED") };
       }
