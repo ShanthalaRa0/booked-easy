@@ -115,6 +115,9 @@ Deno.serve(async (req) => {
     // ── DELETE USER ──
     if (action === "delete-user") {
       const { user_id } = payload;
+      if (await isProtectedAdmin(user_id)) {
+        return json({ error: "The default system admin cannot be deleted." }, 403);
+      }
 
       // Check if target is admin
       const { data: targetRole } = await supabaseAdmin
