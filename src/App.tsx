@@ -18,7 +18,7 @@ const App = () => (
       <LanguageProvider>
         <AuthProvider>
           <Toaster />
-          <Sonner />
+          <Sonner position="top-center" toastOptions={{ classNames: { error: "!bg-destructive !text-destructive-foreground !border-destructive" } }} />
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Index />} />
