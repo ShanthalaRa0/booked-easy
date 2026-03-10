@@ -14,8 +14,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, UserCog, Trash2, LogOut } from "lucide-react";
+import { ArrowLeft, Plus, UserCog, Trash2, LogOut, ShieldAlert } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
