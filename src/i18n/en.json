@@ -72,7 +72,10 @@
     "deleteConfirm": "Are you sure to delete the selected user - {userName}?",
     "confirm": "Confirm",
     "userDeleted": "User deleted successfully",
-    "failedDelete": "Failed to delete user"
+    "failedDelete": "Failed to delete user",
+    "protectedAdmin": "The default system admin cannot be modified.",
+    "systemAdmin": "System Admin",
+    "duplicateEmail": "A user with this email already exists."
   },
   "notFound": {
     "title": "404",

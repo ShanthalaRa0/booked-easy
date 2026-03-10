@@ -14,8 +14,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, UserCog, Trash2, LogOut } from "lucide-react";
+import { ArrowLeft, Plus, UserCog, Trash2, LogOut, ShieldAlert } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -225,49 +231,81 @@ const AdminUsers = () => {
           <div className="text-center py-12 text-muted-foreground">{t("admin.noUsers")}</div>
         ) : (
           <div className="space-y-3">
-            {users.map((u) => (
-              <Card key={u.user_id} className={u.is_deleted ? "opacity-60" : ""}>
-                <CardContent className="flex items-center justify-between py-4">
-                  <div className="flex items-center gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium">{u.username}</span>
-                        <Badge variant={u.role === "admin" ? "default" : "secondary"} className="text-[10px] px-1.5 py-0">
-                          {u.role === "admin" ? t("admin.roleAdmin") : t("admin.roleUser")}
-                        </Badge>
+          <TooltipProvider>
+            {users.map((u) => {
+              const isProtected = u.email.toLowerCase() === "admin@admin.com";
+              return (
+                <Card key={u.user_id} className={u.is_deleted ? "opacity-60" : ""}>
+                  <CardContent className="flex items-center justify-between py-4">
+                    <div className="flex items-center gap-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium">{u.username}</span>
+                          {isProtected ? (
+                            <Badge variant="default" className="text-[10px] px-1.5 py-0 gap-1">
+                              <ShieldAlert className="h-3 w-3" />
+                              {t("admin.systemAdmin")}
+                            </Badge>
+                          ) : (
+                            <Badge variant={u.role === "admin" ? "default" : "secondary"} className="text-[10px] px-1.5 py-0">
+                              {u.role === "admin" ? t("admin.roleAdmin") : t("admin.roleUser")}
+                            </Badge>
+                          )}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          {u.email} • {u.company_name}
+                        </div>
                       </div>
-                      <div className="text-sm text-muted-foreground">
-                        {u.email} • {u.company_name}
-                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-6">
-                    <div className="flex items-center gap-2">
-                      <Switch
-                        checked={u.can_edit}
-                        onCheckedChange={(v) => handleToggle(u.user_id, "can_edit", v)}
-                      />
-                      <Label className="text-xs whitespace-nowrap">{t("admin.canEdit")}</Label>
+                    <div className="flex items-center gap-6">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div className="flex items-center gap-2">
+                            <Switch
+                              checked={u.can_edit}
+                              onCheckedChange={(v) => handleToggle(u.user_id, "can_edit", v)}
+                              disabled={isProtected}
+                            />
+                            <Label className="text-xs whitespace-nowrap">{t("admin.canEdit")}</Label>
+                          </div>
+                        </TooltipTrigger>
+                        {isProtected && <TooltipContent>{t("admin.protectedAdmin")}</TooltipContent>}
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div className="flex items-center gap-2">
+                            <Switch
+                              checked={u.is_deleted}
+                              onCheckedChange={(v) => handleToggle(u.user_id, "is_deleted", v)}
+                              disabled={isProtected}
+                            />
+                            <Label className="text-xs whitespace-nowrap text-destructive">{t("admin.disabled")}</Label>
+                          </div>
+                        </TooltipTrigger>
+                        {isProtected && <TooltipContent>{t("admin.protectedAdmin")}</TooltipContent>}
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <span>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="text-destructive hover:text-destructive"
+                              onClick={() => setDeleteTarget(u)}
+                              disabled={isProtected}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </span>
+                        </TooltipTrigger>
+                        {isProtected && <TooltipContent>{t("admin.protectedAdmin")}</TooltipContent>}
+                      </Tooltip>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Switch
-                        checked={u.is_deleted}
-                        onCheckedChange={(v) => handleToggle(u.user_id, "is_deleted", v)}
-                      />
-                      <Label className="text-xs whitespace-nowrap text-destructive">{t("admin.disabled")}</Label>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="text-destructive hover:text-destructive"
-                      onClick={() => setDeleteTarget(u)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </TooltipProvider>
           </div>
         )}
       </main>
