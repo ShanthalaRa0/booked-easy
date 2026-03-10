@@ -74,12 +74,24 @@ const AdminUsers = () => {
       if (error) {
         let message = error.message || String(error);
         try {
-          if (error.context && typeof error.context.json === 'function') {
-            const parsed = await error.context.json();
+          // FunctionsHttpError has a context (Response) we can parse
+          const ctx = (error as any).context;
+          if (ctx && typeof ctx.json === 'function') {
+            const parsed = await ctx.json();
             if (parsed?.error) message = parsed.error;
+          } else if (ctx && typeof ctx.text === 'function') {
+            const text = await ctx.text();
+            try {
+              const parsed = JSON.parse(text);
+              if (parsed?.error) message = parsed.error;
+            } catch { message = text || message; }
           }
         } catch { /* ignore parse errors */ }
         return { data: { error: message }, error: null };
+      }
+      // Also check if the response itself contains an error field (for 200 responses with error body)
+      if (data?.error) {
+        return { data: { error: data.error }, error: null };
       }
       return { data, error: null };
     } catch (err: unknown) {
