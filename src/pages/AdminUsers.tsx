@@ -69,7 +69,19 @@ const AdminUsers = () => {
   };
 
   const callAdmin = async (body: Record<string, unknown>) => {
-    return supabase.functions.invoke("admin-manage-users", { body });
+    const { data, error } = await supabase.functions.invoke("admin-manage-users", { body });
+    if (error) {
+      // Try to parse the error context for edge function HTTP errors
+      let message = error.message || String(error);
+      try {
+        if (error.context && typeof error.context.json === 'function') {
+          const parsed = await error.context.json();
+          if (parsed?.error) message = parsed.error;
+        }
+      } catch { /* ignore parse errors */ }
+      return { data: { error: message }, error: null };
+    }
+    return { data, error: null };
   };
 
   const fetchUsers = async () => {
