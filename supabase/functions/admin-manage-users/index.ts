@@ -44,11 +44,27 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (!roleData) return json({ error: "Forbidden: Admin only" }, 403);
 
+    const PROTECTED_ADMIN_EMAIL = "admin@admin.com";
+
     const { action, ...payload } = await req.json();
+
+    // Helper: resolve user_id to email
+    const isProtectedAdmin = async (userId: string) => {
+      const { data: { user } } = await supabaseAdmin.auth.admin.getUserById(userId);
+      return user?.email?.toLowerCase() === PROTECTED_ADMIN_EMAIL;
+    };
 
     // ── CREATE USER ──
     if (action === "create-user") {
       const { email, password, username, company_name, can_edit, role } = payload;
+
+      // Check duplicate email before attempting creation
+      const { data: { users: existingUsers } } = await supabaseAdmin.auth.admin.listUsers();
+      const duplicate = existingUsers?.find((u) => u.email?.toLowerCase() === email.toLowerCase());
+      if (duplicate) {
+        return json({ error: "A user with this email already exists." }, 400);
+      }
+
       const assignRole = role === "admin" ? "admin" : "user";
 
       const { data: newUser, error: createErr } =
@@ -61,34 +77,7 @@ Deno.serve(async (req) => {
 
       if (createErr) {
         if (createErr.message.includes("already been registered")) {
-          const { data: { users } } = await supabaseAdmin.auth.admin.listUsers();
-          const existing = users?.find((u) => u.email === email);
-          if (!existing) return json({ error: createErr.message }, 400);
-
-          const { data: existingProfile } = await supabaseAdmin
-            .from("profiles")
-            .select("id")
-            .eq("user_id", existing.id)
-            .maybeSingle();
-
-          if (existingProfile) {
-            await supabaseAdmin
-              .from("profiles")
-              .update({ username, company_name, can_edit: can_edit ?? true })
-              .eq("user_id", existing.id);
-          } else {
-            await supabaseAdmin
-              .from("profiles")
-              .insert({ user_id: existing.id, username, company_name, can_edit: can_edit ?? true });
-          }
-
-          await supabaseAdmin.auth.admin.updateUserById(existing.id, { password });
-
-          // Upsert role
-          await supabaseAdmin.from("user_roles").delete().eq("user_id", existing.id);
-          await supabaseAdmin.from("user_roles").insert({ user_id: existing.id, role: assignRole });
-
-          return json({ success: true, user_id: existing.id, linked: true });
+          return json({ error: "A user with this email already exists." }, 400);
         }
         return json({ error: createErr.message }, 400);
       }
