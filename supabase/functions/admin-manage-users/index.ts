@@ -97,6 +97,9 @@ Deno.serve(async (req) => {
     // ── UPDATE USER ──
     if (action === "update-user") {
       const { user_id, username, company_name, can_edit, is_deleted } = payload;
+      if (await isProtectedAdmin(user_id)) {
+        return json({ error: "The default system admin cannot be modified." }, 403);
+      }
       await supabaseAdmin
         .from("profiles")
         .update({
