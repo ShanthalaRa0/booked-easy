@@ -1,0 +1,1 @@
+UPDATE public.profiles SET is_deleted = false WHERE user_id = (SELECT id FROM auth.users WHERE email = 'admin@admin.com' LIMIT 1);
