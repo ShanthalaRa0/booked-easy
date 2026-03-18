@@ -73,6 +73,8 @@
     "confirm": "確認",
     "userDeleted": "ユーザーが正常に削除されました",
     "failedDelete": "ユーザーの削除に失敗しました",
+    "userDisabledSuccess": "ユーザーを無効にしました",
+    "userEnabledSuccess": "ユーザーを有効にしました",
     "protectedAdmin": "デフォルトのシステム管理者は変更できません。",
     "systemAdmin": "システム管理者",
     "duplicateEmail": "このメールアドレスのユーザーは既に存在します。"

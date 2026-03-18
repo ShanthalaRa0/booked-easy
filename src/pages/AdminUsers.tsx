@@ -313,7 +313,7 @@ const AdminUsers = () => {
                             <Switch
                               checked={u.can_edit}
                               onCheckedChange={(v) => handleToggle(u.user_id, "can_edit", v)}
-                              disabled={isProtected}
+                              disabled={isProtected || togglingUsers.has(u.user_id)}
                             />
                             <Label className="text-xs whitespace-nowrap">{t("admin.canEdit")}</Label>
                           </div>
@@ -326,7 +326,7 @@ const AdminUsers = () => {
                             <Switch
                               checked={u.is_deleted}
                               onCheckedChange={(v) => handleToggle(u.user_id, "is_deleted", v)}
-                              disabled={isProtected}
+                              disabled={isProtected || togglingUsers.has(u.user_id)}
                             />
                             <Label className="text-xs whitespace-nowrap text-destructive">{t("admin.disabled")}</Label>
                           </div>
@@ -341,7 +341,7 @@ const AdminUsers = () => {
                               size="icon"
                               className="text-destructive hover:text-destructive"
                               onClick={() => setDeleteTarget(u)}
-                              disabled={isProtected}
+                              disabled={isProtected || deletingUser}
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
