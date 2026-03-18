@@ -150,32 +150,51 @@ const AdminUsers = () => {
     field: "can_edit" | "is_deleted",
     value: boolean
   ) => {
+    const previousUsers = [...users];
+    setUsers(prev => prev.map(u => u.user_id === userId ? { ...u, [field]: value } : u));
+    setTogglingUsers(prev => new Set(prev).add(userId));
+
     const { data, error } = await callAdmin({
       action: "update-user",
       user_id: userId,
       [field]: value,
     });
+
+    setTogglingUsers(prev => { const next = new Set(prev); next.delete(userId); return next; });
+
     if (error || data?.error) {
-      toast.error(t("admin.failedUpdate"));
+      setUsers(previousUsers);
+      toast.error(data?.error || t("admin.failedUpdate"));
     } else {
-      toast.success(t("admin.userUpdated"));
-      fetchUsers();
+      toast.success(field === "is_deleted"
+        ? (value ? t("admin.userDisabledSuccess") : t("admin.userEnabledSuccess"))
+        : t("admin.userUpdated")
+      );
     }
   };
 
   const handleDeleteUser = async () => {
     if (!deleteTarget) return;
+    const deletedUser = deleteTarget;
+    setDeleteTarget(null);
+    setDeletingUser(true);
+
+    const previousUsers = [...users];
+    setUsers(prev => prev.filter(u => u.user_id !== deletedUser.user_id));
+
     const { data, error } = await callAdmin({
       action: "delete-user",
-      user_id: deleteTarget.user_id,
+      user_id: deletedUser.user_id,
     });
+
+    setDeletingUser(false);
+
     if (error || data?.error) {
+      setUsers(previousUsers);
       toast.error(data?.error || t("admin.failedDelete"));
     } else {
       toast.success(t("admin.userDeleted"));
-      fetchUsers();
     }
-    setDeleteTarget(null);
   };
 
   return (
