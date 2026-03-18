@@ -173,10 +173,7 @@ Deno.serve(async (req) => {
         });
       }
 
-      // Filter out the caller
-      const filtered = enriched.filter((p) => p.user_id !== callerId);
-
-      return json({ users: filtered });
+      return json({ users: enriched });
     }
 
     return json({ error: "Unknown action" }, 400);
