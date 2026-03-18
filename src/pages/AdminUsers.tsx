@@ -55,6 +55,8 @@ const AdminUsers = () => {
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ManagedUser | null>(null);
+  const [togglingUsers, setTogglingUsers] = useState<Set<string>>(new Set());
+  const [deletingUser, setDeletingUser] = useState(false);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
