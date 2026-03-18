@@ -73,6 +73,8 @@
     "confirm": "Confirm",
     "userDeleted": "User deleted successfully",
     "failedDelete": "Failed to delete user",
+    "userDisabledSuccess": "User disabled successfully",
+    "userEnabledSuccess": "User enabled successfully",
     "protectedAdmin": "The default system admin cannot be modified.",
     "systemAdmin": "System Admin",
     "duplicateEmail": "A user with this email already exists."

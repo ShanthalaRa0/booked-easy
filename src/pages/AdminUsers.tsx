@@ -55,6 +55,8 @@ const AdminUsers = () => {
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ManagedUser | null>(null);
+  const [togglingUsers, setTogglingUsers] = useState<Set<string>>(new Set());
+  const [deletingUser, setDeletingUser] = useState(false);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -148,32 +150,51 @@ const AdminUsers = () => {
     field: "can_edit" | "is_deleted",
     value: boolean
   ) => {
+    const previousUsers = [...users];
+    setUsers(prev => prev.map(u => u.user_id === userId ? { ...u, [field]: value } : u));
+    setTogglingUsers(prev => new Set(prev).add(userId));
+
     const { data, error } = await callAdmin({
       action: "update-user",
       user_id: userId,
       [field]: value,
     });
+
+    setTogglingUsers(prev => { const next = new Set(prev); next.delete(userId); return next; });
+
     if (error || data?.error) {
-      toast.error(t("admin.failedUpdate"));
+      setUsers(previousUsers);
+      toast.error(data?.error || t("admin.failedUpdate"));
     } else {
-      toast.success(t("admin.userUpdated"));
-      fetchUsers();
+      toast.success(field === "is_deleted"
+        ? (value ? t("admin.userDisabledSuccess") : t("admin.userEnabledSuccess"))
+        : t("admin.userUpdated")
+      );
     }
   };
 
   const handleDeleteUser = async () => {
     if (!deleteTarget) return;
+    const deletedUser = deleteTarget;
+    setDeleteTarget(null);
+    setDeletingUser(true);
+
+    const previousUsers = [...users];
+    setUsers(prev => prev.filter(u => u.user_id !== deletedUser.user_id));
+
     const { data, error } = await callAdmin({
       action: "delete-user",
-      user_id: deleteTarget.user_id,
+      user_id: deletedUser.user_id,
     });
+
+    setDeletingUser(false);
+
     if (error || data?.error) {
+      setUsers(previousUsers);
       toast.error(data?.error || t("admin.failedDelete"));
     } else {
       toast.success(t("admin.userDeleted"));
-      fetchUsers();
     }
-    setDeleteTarget(null);
   };
 
   return (
@@ -292,7 +313,7 @@ const AdminUsers = () => {
                             <Switch
                               checked={u.can_edit}
                               onCheckedChange={(v) => handleToggle(u.user_id, "can_edit", v)}
-                              disabled={isProtected}
+                              disabled={isProtected || togglingUsers.has(u.user_id)}
                             />
                             <Label className="text-xs whitespace-nowrap">{t("admin.canEdit")}</Label>
                           </div>
@@ -305,7 +326,7 @@ const AdminUsers = () => {
                             <Switch
                               checked={u.is_deleted}
                               onCheckedChange={(v) => handleToggle(u.user_id, "is_deleted", v)}
-                              disabled={isProtected}
+                              disabled={isProtected || togglingUsers.has(u.user_id)}
                             />
                             <Label className="text-xs whitespace-nowrap text-destructive">{t("admin.disabled")}</Label>
                           </div>
@@ -320,7 +341,7 @@ const AdminUsers = () => {
                               size="icon"
                               className="text-destructive hover:text-destructive"
                               onClick={() => setDeleteTarget(u)}
-                              disabled={isProtected}
+                              disabled={isProtected || deletingUser}
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
