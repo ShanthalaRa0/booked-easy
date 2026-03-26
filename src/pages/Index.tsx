@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import CalendarGrid from "@/components/CalendarGrid";
 import DayViewDialog from "@/components/DayViewDialog";
 import { Button } from "@/components/ui/button";
-import { LogOut, CalendarDays, UserCog } from "lucide-react";
+import { LogOut, CalendarDays, UserCog, KeyRound } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import { startOfMonth, endOfMonth, format } from "date-fns";
 import { toast } from "sonner";
@@ -96,6 +96,12 @@ const Index = () => {
           </div>
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
+            {user.email?.toLowerCase() !== "admin@admin.com" && (
+              <Button variant="outline" size="sm" onClick={() => navigate("/change-password")} className="gap-2">
+                <KeyRound className="h-4 w-4" />
+                {t("changePassword.title")}
+              </Button>
+            )}
             {isAdmin && (
               <Button variant="outline" size="sm" onClick={() => navigate("/admin/users")} className="gap-2">
                 <UserCog className="h-4 w-4" />
