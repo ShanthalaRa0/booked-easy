@@ -90,5 +90,21 @@
   },
   "account": {
     "disabled": "Your account has been disabled."
+  },
+  "changePassword": {
+    "title": "Change Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm New Password",
+    "update": "Update Password",
+    "updating": "Updating...",
+    "success": "Password updated successfully.",
+    "failed": "Failed to update password. Please try again.",
+    "incorrect": "Current password is incorrect.",
+    "mismatch": "Passwords do not match.",
+    "tooShort": "Password must be at least 8 characters.",
+    "same": "New password must be different from current password.",
+    "protectedAdmin": "The system admin password cannot be changed.",
+    "required": "This field is required."
   }
 }
