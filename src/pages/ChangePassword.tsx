@@ -56,14 +56,27 @@ const ChangePassword = () => {
 
   const validate = (): boolean => {
     const errs: Record<string, string> = {};
-    if (!currentPassword) errs.currentPassword = t("changePassword.required");
-    if (!newPassword) errs.newPassword = t("changePassword.required");
-    else if (newPassword.length < 8) errs.newPassword = t("changePassword.tooShort");
-    else if (newPassword === currentPassword) errs.newPassword = t("changePassword.same");
-    if (!confirmPassword) errs.confirmPassword = t("changePassword.required");
-    else if (confirmPassword !== newPassword) errs.confirmPassword = t("changePassword.mismatch");
+    const trimmedCurrent = currentPassword.trim();
+    const trimmedNew = newPassword.trim();
+    const trimmedConfirm = confirmPassword.trim();
+
+    if (!trimmedCurrent) errs.currentPassword = t("changePassword.required");
+    if (!trimmedNew) errs.newPassword = t("changePassword.required");
+    else if (trimmedNew.length < 8) errs.newPassword = t("changePassword.tooShort");
+    else if (trimmedNew === trimmedCurrent) errs.newPassword = t("changePassword.same");
+    if (!trimmedConfirm) errs.confirmPassword = t("changePassword.required");
+    else if (trimmedConfirm !== trimmedNew) errs.confirmPassword = t("changePassword.mismatch");
     setErrors(errs);
     return Object.keys(errs).length === 0;
+  };
+
+  const clearError = (field: string) => {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -131,7 +144,7 @@ const ChangePassword = () => {
             <div className="space-y-2">
               <Label htmlFor="currentPassword">{t("changePassword.currentPassword")}</Label>
               <div className="relative">
-                <Input id="currentPassword" type={showCurrent ? "text" : "password"} value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className={errors.currentPassword ? "border-destructive" : ""} />
+                <Input id="currentPassword" type={showCurrent ? "text" : "password"} value={currentPassword} onChange={(e) => { setCurrentPassword(e.target.value); clearError("currentPassword"); }} className={errors.currentPassword ? "border-destructive" : ""} />
                 <PasswordToggle show={showCurrent} onToggle={() => setShowCurrent(!showCurrent)} />
               </div>
               {errors.currentPassword && <p className="text-sm text-destructive">{errors.currentPassword}</p>}
@@ -140,7 +153,7 @@ const ChangePassword = () => {
             <div className="space-y-2">
               <Label htmlFor="newPassword">{t("changePassword.newPassword")}</Label>
               <div className="relative">
-                <Input id="newPassword" type={showNew ? "text" : "password"} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={errors.newPassword ? "border-destructive" : ""} />
+                <Input id="newPassword" type={showNew ? "text" : "password"} value={newPassword} onChange={(e) => { setNewPassword(e.target.value); clearError("newPassword"); }} className={errors.newPassword ? "border-destructive" : ""} />
                 <PasswordToggle show={showNew} onToggle={() => setShowNew(!showNew)} />
               </div>
               {errors.newPassword && <p className="text-sm text-destructive">{errors.newPassword}</p>}
@@ -149,7 +162,7 @@ const ChangePassword = () => {
             <div className="space-y-2">
               <Label htmlFor="confirmPassword">{t("changePassword.confirmPassword")}</Label>
               <div className="relative">
-                <Input id="confirmPassword" type={showConfirm ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={errors.confirmPassword ? "border-destructive" : ""} />
+                <Input id="confirmPassword" type={showConfirm ? "text" : "password"} value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); clearError("confirmPassword"); }} className={errors.confirmPassword ? "border-destructive" : ""} />
                 <PasswordToggle show={showConfirm} onToggle={() => setShowConfirm(!showConfirm)} />
               </div>
               {errors.confirmPassword && <p className="text-sm text-destructive">{errors.confirmPassword}</p>}
