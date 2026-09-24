@@ -61,6 +61,45 @@ export type Database = {
           },
         ]
       }
+      email_verifications: {
+        Row: {
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invalidated_at: string | null
+          sent_by: string | null
+          status: string
+          token_hash: string
+          used_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          expires_at: string
+          id?: string
+          invalidated_at?: string | null
+          sent_by?: string | null
+          status?: string
+          token_hash: string
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invalidated_at?: string | null
+          sent_by?: string | null
+          status?: string
+          token_hash?: string
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           can_edit: boolean
@@ -139,6 +178,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_my_account_pending: { Args: never; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"

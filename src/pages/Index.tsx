@@ -96,7 +96,7 @@ const Index = () => {
           </div>
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
-            {user.email?.toLowerCase() !== "admin@admin.com" && (
+            {user.email?.toLowerCase() !== "techno.enon@gmail.com" && (
               <Button variant="outline" size="sm" onClick={() => navigate("/change-password")} className="gap-2">
                 <KeyRound className="h-4 w-4" />
                 {t("changePassword.title")}

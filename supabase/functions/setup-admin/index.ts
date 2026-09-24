@@ -1,66 +1,46 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+// One-time maintenance: makes techno.enon@gmail.com the only admin.
+// Requires the service role key as bearer token, so it cannot be called from the browser.
+const ADMIN_EMAIL = "techno.enon@gmail.com";
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  if (req.headers.get("Authorization") !== `Bearer ${serviceRoleKey}`) {
+    return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403 });
   }
+  const { password } = await req.json();
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, serviceRoleKey);
+  const log: string[] = [];
 
-  try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
-
-    // Check if admin already exists
-    const { data: existingRoles } = await supabaseAdmin
-      .from("user_roles")
-      .select("user_id")
-      .eq("role", "admin");
-
-    if (existingRoles && existingRoles.length > 0) {
-      return new Response(
-        JSON.stringify({ message: "Admin already exists" }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    // Create admin user
-    const { data: adminUser, error: createErr } =
-      await supabaseAdmin.auth.admin.createUser({
-        email: "admin@admin.com",
-        password: "Tokyo999!",
-        email_confirm: true,
-        user_metadata: { username: "admin", company_name: "ITI" },
-      });
-
-    if (createErr) {
-      return new Response(JSON.stringify({ error: createErr.message }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    // Assign admin role
-    await supabaseAdmin
-      .from("user_roles")
-      .insert({ user_id: adminUser.user.id, role: "admin" });
-
-    return new Response(
-      JSON.stringify({
-        success: true,
-        message: "Admin created: admin@admin.com / Tokyo999!",
-      }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
-  } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+  const { data: { users } } = await admin.auth.admin.listUsers({ perPage: 1000 });
+  let target = users.find((u) => u.email?.toLowerCase() === ADMIN_EMAIL);
+  if (target) {
+    await admin.auth.admin.updateUserById(target.id, { password, email_confirm: true });
+    log.push("updated existing target");
+  } else {
+    const { data, error } = await admin.auth.admin.createUser({
+      email: ADMIN_EMAIL, password, email_confirm: true,
+      user_metadata: { username: "admin", company_name: "ITI" },
     });
+    if (error) return new Response(JSON.stringify({ error: error.message }), { status: 400 });
+    target = data.user;
+    log.push("created target");
   }
+  await admin.from("profiles").update({ is_deleted: false, can_edit: true }).eq("user_id", target.id);
+  await admin.from("email_verifications").delete().eq("user_id", target.id);
+  const { data: hasRole } = await admin.from("user_roles").select("id").eq("user_id", target.id).eq("role", "admin").maybeSingle();
+  if (!hasRole) await admin.from("user_roles").insert({ user_id: target.id, role: "admin" });
+
+  const { data: admins } = await admin.from("user_roles").select("user_id").eq("role", "admin");
+  for (const a of admins || []) {
+    if (a.user_id === target.id) continue;
+    await admin.from("bookings").delete().eq("user_id", a.user_id);
+    await admin.from("user_roles").delete().eq("user_id", a.user_id);
+    await admin.from("profiles").delete().eq("user_id", a.user_id);
+    await admin.from("email_verifications").delete().eq("user_id", a.user_id);
+    const { error } = await admin.auth.admin.deleteUser(a.user_id);
+    log.push(`deleted admin ${a.user_id}${error ? " ERR " + error.message : ""}`);
+  }
+  return new Response(JSON.stringify({ ok: true, log }), { headers: { "Content-Type": "application/json" } });
 });

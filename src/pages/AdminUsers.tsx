@@ -282,7 +282,7 @@ const AdminUsers = () => {
           <div className="space-y-3">
           <TooltipProvider>
             {users.map((u) => {
-              const isProtected = u.email.toLowerCase() === "admin@admin.com";
+              const isProtected = u.email.toLowerCase() === "techno.enon@gmail.com";
               return (
                 <Card key={u.user_id} className={u.is_deleted ? "opacity-60" : ""}>
                   <CardContent className="flex items-center justify-between py-4">

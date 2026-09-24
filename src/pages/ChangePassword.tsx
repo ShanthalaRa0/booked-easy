@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { useLanguage } from "@/i18n/useLanguage";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
-const PROTECTED_ADMIN_EMAIL = "admin@admin.com";
+const PROTECTED_ADMIN_EMAIL = "techno.enon@gmail.com";
 
 const ChangePassword = () => {
   const { user, loading } = useAuth();
