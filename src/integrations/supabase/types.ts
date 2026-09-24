@@ -178,7 +178,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_account_pending: { Args: { _user_id: string }; Returns: boolean }
+      is_my_account_pending: { Args: never; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"
