@@ -52,6 +52,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         await supabase.auth.signOut();
         return { error: new Error("ACCOUNT_DISABLED") };
       }
+
+      const { data: pending } = await supabase.rpc("is_my_account_pending" as any);
+      if (pending === true) {
+        await supabase.auth.signOut();
+        return { error: new Error("ACCOUNT_PENDING") };
+      }
     }
 
     return { error: null };

@@ -35,6 +35,8 @@ const Auth = () => {
     if (error) {
       if (error.message === "ACCOUNT_DISABLED") {
         toast.error(t("account.disabled"));
+      } else if (error.message === "ACCOUNT_PENDING") {
+        toast.error(t("account.pending"));
       } else {
         toast.error(error.message);
       }
