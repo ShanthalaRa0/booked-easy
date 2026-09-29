@@ -3,8 +3,6 @@ project_id = "xgiekpqiqhbpkamersbk"
 [functions.admin-manage-users]
 verify_jwt = false
 
-[functions.setup-admin]
-verify_jwt = false
 
 [functions.verify-email]
 verify_jwt = false

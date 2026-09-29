@@ -21,7 +21,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, UserCog, Trash2, LogOut, ShieldAlert } from "lucide-react";
+import { ArrowLeft, Plus, UserCog, Trash2, LogOut, ShieldAlert, Mail, Pencil } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -44,6 +44,7 @@ interface ManagedUser {
   is_deleted: boolean;
   email: string;
   role: string;
+  account_status?: "PENDING_EMAIL_VERIFICATION" | "ACTIVE";
 }
 
 const AdminUsers = () => {
@@ -57,6 +58,9 @@ const AdminUsers = () => {
   const [deleteTarget, setDeleteTarget] = useState<ManagedUser | null>(null);
   const [togglingUsers, setTogglingUsers] = useState<Set<string>>(new Set());
   const [deletingUser, setDeletingUser] = useState(false);
+  const [emailTarget, setEmailTarget] = useState<ManagedUser | null>(null);
+  const [newEmail, setNewEmail] = useState("");
+  const [busyEmail, setBusyEmail] = useState<string | null>(null);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -72,7 +76,7 @@ const AdminUsers = () => {
 
   const callAdmin = async (body: Record<string, unknown>) => {
     try {
-      const { data, error } = await supabase.functions.invoke("admin-manage-users", { body });
+      const { data, error } = await supabase.functions.invoke("admin-manage-users", { body: { ...body, origin: window.location.origin } });
       if (error) {
         let message = error.message || String(error);
         try {
@@ -133,7 +137,8 @@ const AdminUsers = () => {
     if (error || data?.error) {
       toast.error(data?.error || t("admin.failedCreate"));
     } else {
-      toast.success(t("admin.userCreated"));
+      if (data?.email_sent === false) toast.error(t("admin.emailSendFailed"));
+      else toast.success(t("admin.verificationSent", { email }), { duration: 8000 });
       setEmail("");
       setPassword("");
       setUsername("");
@@ -171,6 +176,27 @@ const AdminUsers = () => {
         : t("admin.userUpdated")
       );
     }
+  };
+
+  const handleResend = async (u: ManagedUser) => {
+    setBusyEmail(u.user_id);
+    const { data } = await callAdmin({ action: "resend-verification", user_id: u.user_id });
+    setBusyEmail(null);
+    if (data?.error) toast.error(data.error);
+    else toast.success(t("admin.verificationSent", { email: u.email }));
+  };
+
+  const handleChangeEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!emailTarget) return;
+    const target = emailTarget;
+    setBusyEmail(target.user_id);
+    const { data } = await callAdmin({ action: "change-email", user_id: target.user_id, email: newEmail.trim() });
+    setBusyEmail(null);
+    if (data?.error) { toast.error(data.error); return; }
+    setUsers(prev => prev.map(u => u.user_id === target.user_id ? { ...u, email: newEmail.trim().toLowerCase() } : u));
+    setEmailTarget(null);
+    toast.success(t("admin.changeEmailSuccess"));
   };
 
   const handleDeleteUser = async () => {
@@ -300,6 +326,11 @@ const AdminUsers = () => {
                               {u.role === "admin" ? t("admin.roleAdmin") : t("admin.roleUser")}
                             </Badge>
                           )}
+                          {!isProtected && (
+                            <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${u.account_status === "PENDING_EMAIL_VERIFICATION" ? "border-destructive text-destructive" : "border-primary text-primary"}`}>
+                              {u.account_status === "PENDING_EMAIL_VERIFICATION" ? t("admin.statusPending") : t("admin.statusActive")}
+                            </Badge>
+                          )}
                         </div>
                         <div className="text-sm text-muted-foreground">
                           {u.email} • {u.company_name}
@@ -307,6 +338,16 @@ const AdminUsers = () => {
                       </div>
                     </div>
                     <div className="flex items-center gap-6">
+                      {u.account_status === "PENDING_EMAIL_VERIFICATION" && !isProtected && (
+                        <div className="flex items-center gap-1">
+                          <Button variant="outline" size="sm" className="gap-1 h-8" disabled={busyEmail === u.user_id} onClick={() => handleResend(u)}>
+                            <Mail className="h-3.5 w-3.5" />{t("admin.resend")}
+                          </Button>
+                          <Button variant="ghost" size="sm" className="gap-1 h-8" disabled={busyEmail === u.user_id} onClick={() => { setEmailTarget(u); setNewEmail(u.email); }}>
+                            <Pencil className="h-3.5 w-3.5" />{t("admin.changeEmail")}
+                          </Button>
+                        </div>
+                      )}
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <div className="flex items-center gap-2">
@@ -358,6 +399,22 @@ const AdminUsers = () => {
           </div>
         )}
       </main>
+
+      <AlertDialog open={!!emailTarget} onOpenChange={(open) => !open && setEmailTarget(null)}>
+        <AlertDialogContent>
+          <form onSubmit={handleChangeEmail} className="space-y-4">
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("admin.changeEmailTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>{t("admin.changeEmailDesc")}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <Input type="email" required value={newEmail} onChange={(e) => setNewEmail(e.target.value)} />
+            <AlertDialogFooter>
+              <AlertDialogCancel type="button">{t("dayView.cancel")}</AlertDialogCancel>
+              <Button type="submit" disabled={busyEmail === emailTarget?.user_id}>{t("admin.save")}</Button>
+            </AlertDialogFooter>
+          </form>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent>
