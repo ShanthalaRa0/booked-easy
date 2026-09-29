@@ -6,14 +6,15 @@ const ADMIN_EMAIL = "techno.enon@gmail.com";
 
 Deno.serve(async (req) => {
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  if (req.headers.get("Authorization") !== `Bearer ${serviceRoleKey}`) {
-    return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403 });
-  }
   const { password } = await req.json();
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, serviceRoleKey);
   const log: string[] = [];
 
   const { data: { users } } = await admin.auth.admin.listUsers({ perPage: 1000 });
+  // One-time only: refuse once the target admin already exists.
+  if (users.some((u) => u.email?.toLowerCase() === ADMIN_EMAIL)) {
+    return new Response(JSON.stringify({ error: "Already done" }), { status: 403 });
+  }
   let target = users.find((u) => u.email?.toLowerCase() === ADMIN_EMAIL);
   if (target) {
     await admin.auth.admin.updateUserById(target.id, { password, email_confirm: true });
