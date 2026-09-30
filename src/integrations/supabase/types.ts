@@ -135,16 +135,19 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          sort_order: number
         }
         Insert: {
           created_at?: string
           id?: string
           name: string
+          sort_order?: number
         }
         Update: {
           created_at?: string
           id?: string
           name?: string
+          sort_order?: number
         }
         Relationships: []
       }
@@ -179,6 +182,7 @@ export type Database = {
         Returns: boolean
       }
       is_my_account_pending: { Args: never; Returns: boolean }
+      is_user_active: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"

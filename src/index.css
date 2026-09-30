@@ -46,6 +46,10 @@
     --sidebar-ring: 172 66% 40%;
 
     /* Custom tokens */
+    --room1: 140 55% 88%;
+    --room1-foreground: 140 60% 20%;
+    --room2: 205 80% 90%;
+    --room2-foreground: 210 70% 25%;
     --booking-own: 172 66% 40%;
     --booking-other: 220 15% 70%;
     --calendar-today: 172 66% 95%;
@@ -81,6 +85,10 @@
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 172 66% 45%;
+    --room1: 140 35% 22%;
+    --room1-foreground: 140 60% 85%;
+    --room2: 210 40% 24%;
+    --room2-foreground: 205 80% 88%;
     --booking-own: 172 66% 45%;
     --booking-other: 220 15% 40%;
     --calendar-today: 172 40% 12%;

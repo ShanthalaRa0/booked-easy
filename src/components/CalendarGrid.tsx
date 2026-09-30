@@ -30,6 +30,7 @@ interface CalendarGridProps {
   onDateClick: (date: Date) => void;
   bookings: Tables<"bookings">[];
   userId: string;
+  roomIndex?: number;
 }
 
 const COMPANY_COLORS = [
@@ -54,6 +55,7 @@ const CalendarGrid = ({
   onDateClick,
   bookings,
   userId,
+  roomIndex = 1,
 }: CalendarGridProps) => {
   const today = startOfDay(new Date());
   const { t, language } = useLanguage();
@@ -168,15 +170,16 @@ const CalendarGrid = ({
                   const isOwn = b.user_id === userId;
                   const company = b.booked_by_company || "Unknown";
                   const colorIdx = getCompanyColorIndex(company, companyColorMap);
-                  const color = isOwn
-                    ? { bg: "hsl(var(--primary) / 0.12)", text: "hsl(var(--primary))" }
-                    : COMPANY_COLORS[colorIdx];
+                  const color = roomIndex === 2
+                    ? { bg: "hsl(var(--room2))", text: "hsl(var(--room2-foreground))" }
+                    : { bg: "hsl(var(--room1))", text: "hsl(var(--room1-foreground))" };
+                  void colorIdx;
 
                   return (
                     <Tooltip key={b.id}>
                       <TooltipTrigger asChild>
                         <div
-                          className="truncate rounded px-1.5 py-0.5 text-[10px] font-medium leading-tight"
+                          className={`truncate rounded px-1.5 ${isOwn ? "border-l-2 border-current" : ""} py-0.5 text-[10px] font-medium leading-tight`}
                           style={{ backgroundColor: color.bg, color: color.text }}
                         >
                           <div>{b.start_time.slice(0, 5)} – {b.end_time.slice(0, 5)}</div>
