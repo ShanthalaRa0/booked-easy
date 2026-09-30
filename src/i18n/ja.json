@@ -2,7 +2,8 @@
   "app": {
     "title": "会議室予約",
     "loading": "読み込み中...",
-    "viewOnly": "（閲覧のみ）"
+    "viewOnly": "（閲覧のみ）",
+    "room": "会議室 {n}"
   },
   "nav": {
     "users": "ユーザー",

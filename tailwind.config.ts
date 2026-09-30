@@ -51,6 +51,8 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        room1: { DEFAULT: "hsl(var(--room1))", foreground: "hsl(var(--room1-foreground))" },
+        room2: { DEFAULT: "hsl(var(--room2))", foreground: "hsl(var(--room2-foreground))" },
         booking: {
           own: "hsl(var(--booking-own))",
           other: "hsl(var(--booking-other))",

@@ -2,7 +2,8 @@
   "app": {
     "title": "Room Bookings",
     "loading": "Loading...",
-    "viewOnly": "(View Only)"
+    "viewOnly": "(View Only)",
+    "room": "Room {n}"
   },
   "nav": {
     "users": "Users",

@@ -20,7 +20,9 @@ const Index = () => {
   const { t } = useLanguage();
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [bookings, setBookings] = useState<Tables<"bookings">[]>([]);
+  const [rooms, setRooms] = useState<{ id: string; name: string }[]>([]);
   const [roomId, setRoomId] = useState<string>("");
+  const roomIndex = Math.max(1, rooms.findIndex((r) => r.id === roomId) + 1);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -33,6 +35,7 @@ const Index = () => {
 
   const fetchBookings = useCallback(async () => {
     if (!roomId) return;
+    setBookings([]);
     const start = format(startOfMonth(currentMonth), "yyyy-MM-dd");
     const end = format(endOfMonth(currentMonth), "yyyy-MM-dd");
     const { data } = await supabase
@@ -49,10 +52,13 @@ const Index = () => {
     if (!user) return;
     supabase
       .from("rooms")
-      .select("id")
-      .limit(1)
+      .select("id, name")
+      .order("sort_order")
       .then(({ data }) => {
-        if (data?.[0]) setRoomId(data[0].id);
+        if (data?.length) {
+          setRooms(data);
+          setRoomId(data[0].id);
+        }
       });
   }, [user]);
 
@@ -117,7 +123,25 @@ const Index = () => {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+        <div role="tablist" className="mb-4 flex gap-2">
+          {rooms.map((r, i) => {
+            const active = r.id === roomId;
+            const tone = i === 0 ? "bg-room1 text-room1-foreground border-room1-foreground/40" : "bg-room2 text-room2-foreground border-room2-foreground/40";
+            return (
+              <button
+                key={r.id}
+                role="tab"
+                aria-selected={active}
+                onClick={() => setRoomId(r.id)}
+                className={`rounded-xl border-2 px-5 py-2 text-sm font-semibold transition ${tone} ${active ? "shadow-sm" : "border-transparent opacity-60 hover:opacity-90"}`}
+              >
+                {t("app.room", { n: i + 1 })}
+              </button>
+            );
+          })}
+        </div>
         <CalendarGrid
+          roomIndex={roomIndex}
           currentMonth={currentMonth}
           onMonthChange={setCurrentMonth}
           onDateClick={handleDateClick}
