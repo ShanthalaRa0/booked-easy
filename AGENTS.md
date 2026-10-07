@@ -1,0 +1,1 @@
+- Booking retention runs in the database (run_booking_cleanup function + pg_cron, guarded to the 1st in the app timezone); why: no app server exists, and SQL keeps it transactional and idempotent.
