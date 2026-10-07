@@ -183,6 +183,17 @@ export type Database = {
       }
       is_my_account_pending: { Args: never; Returns: boolean }
       is_user_active: { Args: { _user_id: string }; Returns: boolean }
+      run_booking_cleanup: {
+        Args: {
+          p_batch_size?: number
+          p_dry_run?: boolean
+          p_only_on_first?: boolean
+          p_retention_months?: number
+          p_timezone?: string
+          p_today?: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "user"
